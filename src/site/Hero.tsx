@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { profile } from '@/data/profile'
 import { Pixel } from './pixel'
+import { BigClock } from './Water'
 
 function seeded(seed: number) {
   let s = seed
@@ -37,15 +38,16 @@ export function Stars() {
   )
 }
 
-export function Hero({ onMoon, phase, onPortrait }: { onMoon: () => void; phase: string; onPortrait: () => void }) {
+export function Hero({ onMoon, phase, onPortrait, dark }: { onMoon: () => void; phase: string; onPortrait: () => void; dark: boolean }) {
   return (
     <header className="hero" id="top">
       <Stars />
+      <BigClock dark={dark} />
       <button type="button" className="moon" data-phase={phase} onClick={onMoon} aria-label="Change the phase of the moon" data-nosnap />
       <div className="skyline" aria-hidden />
       <div className="hero-in">
         <p className="px kicker">
-          <Pixel name="moon" size={18} /> 23:59 · {profile.location}
+          <Pixel name="clock" size={18} /> 23:59 · {profile.location} · carpe diem
         </p>
         <h1 className="title">
           <span>Soham</span>

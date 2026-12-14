@@ -88,7 +88,7 @@ export function useCountUp(value: string, run: boolean) {
 
 // Tiny WebAudio sounds, created lazily and only played when the visitor turns sound on.
 let ctx: AudioContext | null = null
-export function playSound(kind: 'shutter' | 'blip' | 'chime') {
+export function playSound(kind: 'shutter' | 'blip' | 'chime' | 'bark' | 'key') {
   try {
     ctx ??= new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)()
     const c = ctx
@@ -116,10 +116,25 @@ export function playSound(kind: 'shutter' | 'blip' | 'chime') {
       o.stop(now + 0.18)
       return
     }
-    const notes = kind === 'chime' ? [659, 880, 1319] : [880]
+    if (kind === 'bark') {
+      ;[0, 0.14].forEach((dt) => {
+        const o = c.createOscillator()
+        o.type = 'sawtooth'
+        o.frequency.setValueAtTime(420, now + dt)
+        o.frequency.exponentialRampToValueAtTime(170, now + dt + 0.09)
+        const g = c.createGain()
+        g.gain.setValueAtTime(0.07, now + dt)
+        g.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.11)
+        o.connect(g).connect(c.destination)
+        o.start(now + dt)
+        o.stop(now + dt + 0.12)
+      })
+      return
+    }
+    const notes = kind === 'key' ? [988, 1319, 1760] : kind === 'chime' ? [659, 880, 1319] : [880]
     notes.forEach((f, i) => {
       const o = c.createOscillator()
-      o.type = 'square'
+      o.type = kind === 'key' ? 'triangle' : 'square'
       o.frequency.value = f
       const g = c.createGain()
       const t = now + i * 0.09

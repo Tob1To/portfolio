@@ -115,8 +115,8 @@ export function Reticle() {
 }
 
 /* ---------- Pixel cat that walks along the bottom as you scroll ---------- */
-const meows = ['nya.', 'nya~', '*purrs*', 'you found me.', 'keep scrolling.', 'the moon is out.', 'photo?']
-export function Cat({ onPet }: { onPet: () => void }) {
+const barks = ['wan!', 'bork.', '*tail wags*', 'carpe diem.', 'keep scrolling.', 'the moon is out.', 'any keys?', 'photo?']
+export function Shiba({ onPet }: { onPet: () => void }) {
   const [line, setLine] = useState<string | null>(null)
   const [dir, setDir] = useState(1)
   const last = useRef(0)
@@ -130,15 +130,15 @@ export function Cat({ onPet }: { onPet: () => void }) {
     return () => window.removeEventListener('scroll', f)
   }, [])
   const pet = () => {
-    setLine(meows[Math.floor(Math.random() * meows.length)])
+    setLine(barks[Math.floor(Math.random() * barks.length)])
     onPet()
     window.setTimeout(() => setLine(null), 1800)
   }
   return (
-    <button type="button" className="cat" onClick={pet} aria-label="Pet the pixel cat">
-      {line && <span className="cat-say px">{line}</span>}
-      <span className="cat-body" style={{ transform: `scaleX(${dir})` }}>
-        <Pixel name="cat" size={44} />
+    <button type="button" className="shiba" onClick={pet} aria-label="Pet the pixel shiba inu">
+      {line && <span className="shiba-say px">{line}</span>}
+      <span className="shiba-body" style={{ transform: `scaleX(${dir})` }}>
+        <Pixel name="dog" size={46} />
       </span>
     </button>
   )

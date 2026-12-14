@@ -4,8 +4,10 @@ import { caseStudies, posts, projects } from '@/lib/content'
 import { photos, sections } from './data'
 import { Hero } from './Hero'
 import { playSound, useNow, useScrollVars } from './hooks'
-import { Cat, Lightbox, Modal, Reticle, Toasts, Viewfinder, type ToastMsg } from './Overlays'
+import { Lightbox, Modal, Reticle, Shiba, Toasts, Viewfinder, type ToastMsg } from './Overlays'
+import { KEY_IDS, KeyCounter, KeysCtx } from './keys'
 import { Pixel } from './pixel'
+import { Water } from './Water'
 import { About, CaseDetail, Cases, Contact, Footer, Fun, Marquee, PostDetail, ProjectDetail, Projects, Resume } from './Sections'
 
 type ModalState = { kind: 'project' | 'case' | 'post'; slug: string } | null
@@ -31,6 +33,8 @@ export function Site() {
   const [menu, setMenu] = useState(false)
   const [active, setActive] = useState('')
   const [toasts, setToasts] = useState<ToastMsg[]>([])
+  const [found, setFound] = useState<string[]>([])
+  const [allKeys, setAllKeys] = useState(false)
   const soundRef = useRef(false)
   const darkRef = useRef(false)
   const tid = useRef(0)
@@ -41,6 +45,31 @@ export function Site() {
     setToasts((t) => [...t.slice(-2), { id, text, sprite }])
     window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3600)
   }, [])
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('dh-keys') || '[]')
+      if (Array.isArray(raw)) setFound(raw.filter((k: unknown) => typeof k === 'string' && KEY_IDS.includes(k)))
+    } catch {
+      /* ignore */
+    }
+  }, [])
+  const foundRef = useRef<string[]>([])
+  foundRef.current = found
+  const collect = useCallback((id: string) => {
+    const cur = foundRef.current
+    if (cur.includes(id)) return
+    const n = [...cur, id]
+    foundRef.current = n
+    setFound(n)
+    try { localStorage.setItem('dh-keys', JSON.stringify(n)) } catch { /* ignore */ }
+    if (soundRef.current) playSound('key')
+    if (n.length === KEY_IDS.length) {
+      window.setTimeout(() => { setAllKeys(true); window.setTimeout(() => setAllKeys(false), 6500) }, 250)
+    } else {
+      toast(`Key found · ${n.length}/${KEY_IDS.length}`, 'key')
+    }
+  }, [toast])
 
   const scrollTo = useCallback((id: string) => {
     setMenu(false)
@@ -178,7 +207,9 @@ export function Site() {
   const post = modal?.kind === 'post' ? posts.find((p) => p.slug === modal.slug) : undefined
 
   return (
+    <KeysCtx.Provider value={{ found, collect }}>
     <div className={`site ${dark ? 'is-dark' : 'is-dusk'}`}>
+      <Water />
       <div className="grain" aria-hidden />
       <div className="scan" aria-hidden />
       <div className={`flash ${flash ? 'on' : ''}`} aria-hidden />
@@ -199,6 +230,7 @@ export function Site() {
           ))}
         </ul>
         <div className="hud px">
+          <KeyCounter />
           <span className="clock" title={dark ? 'The Dark Hour' : 'Your local time'}>{dark ? '24:00' : clock}</span>
           <span className="hour-tag">{dark ? 'DARK HOUR' : 'ALMOST MIDNIGHT'}</span>
           <button type="button" className="snd" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>{sound ? '♪ on' : '♪ off'}</button>
@@ -206,7 +238,7 @@ export function Site() {
       </nav>
 
       <main>
-        <Hero onMoon={cycleMoon} phase={PHASES[phase] === 'red' ? 'full' : PHASES[phase]} onPortrait={() => setLb(photos.findIndex((p) => p.id === 'about'))} />
+        <Hero dark={dark} onMoon={cycleMoon} phase={PHASES[phase] === 'red' ? 'full' : PHASES[phase]} onPortrait={() => setLb(photos.findIndex((p) => p.id === 'about'))} />
         <Marquee />
         <About go={scrollTo} onPhoto={(id) => setLb(photos.findIndex((p) => p.id === id))} />
         <Projects open={(slug) => openModal({ kind: 'project', slug })} />
@@ -216,7 +248,14 @@ export function Site() {
         <Contact toast={toast} />
       </main>
       <Footer />
-      <Cat onPet={() => soundRef.current && playSound('blip')} />
+      <Shiba onPet={() => soundRef.current && playSound('bark')} />
+      {allKeys && (
+        <div className="rankup" role="status">
+          <span className="px">ALL KEYS FOUND</span>
+          <b>Carpe <em>diem.</em></b>
+          <small>Social link maxed. Thanks for looking around.</small>
+        </div>
+      )}
       <Toasts items={toasts} />
 
       {project && (
@@ -236,5 +275,6 @@ export function Site() {
       )}
       {lb !== null && <Lightbox items={photos} index={lb} onIndex={setLb} onClose={() => setLb(null)} />}
     </div>
+    </KeysCtx.Provider>
   )
 }

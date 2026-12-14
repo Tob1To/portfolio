@@ -1,6 +1,6 @@
 # Soham Kamble: Portfolio
 
-A personal portfolio themed "The Dark Hour": a scroll story with a moon, a camera viewfinder, a polaroid wall you can drag around, an editorial project and case-study grid, pixel art, a pixel cat and a few hidden things (try the Konami code, click the moon, pet the cat). Projects and Case Studies stay separate.
+A personal portfolio themed "The Dark Hour": a scroll story with a moon, a camera viewfinder, a polaroid wall you can drag around, an editorial project and case-study grid, pixel art, an underwater look with a big roman-numeral clock, six hidden keys to find, a pixel shiba inu and a few more hidden things (try the Konami code, click the moon, pet the shiba). Projects and Case Studies stay separate.
 
 **Stack:** TanStack Start (React 19), Tailwind CSS v4, Content Collections (Markdown), Vercel.
 

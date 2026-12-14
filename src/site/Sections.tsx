@@ -5,6 +5,7 @@ import { Markdown } from '@/components/site/Markdown'
 import { ProjectDiagram } from '@/components/site/Diagrams'
 import { facts, hats, photos, projectSprite } from './data'
 import { useCountUp, useInView } from './hooks'
+import { KeyPickup } from './keys'
 import { Pixel } from './pixel'
 
 type Project = (typeof projects)[number]
@@ -23,6 +24,7 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
 function Head({ no, kicker, title, sprite, sub }: { no: string; kicker: string; title: React.ReactNode; sprite: string; sub?: string }) {
   return (
     <Reveal className="sec-head">
+      <KeyPickup id={no} />
       <p className="px kicker"><span className="no">{no}</span><Pixel name={sprite} size={18} /> {kicker}</p>
       <h2 className="h-big">{title}</h2>
       {sub && <p className="sub">{sub}</p>}

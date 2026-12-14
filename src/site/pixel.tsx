@@ -15,6 +15,8 @@ const PAL: Record<string, string> = {
 }
 
 export const SPRITES: Record<string, string[]> = {
+  dog: ['oo........oo', 'okoo....ooko', 'oooooooooooo', 'ooyooooooyoo', 'ookooooookoo', 'owwwwwwwwwwo', 'owwwkkkkwwwo', '.owwwkkwwwo.', '..owwrrwwo..', '..oowwwwoo..', '.owwwwwwwwo.', '.ww......ww.'],
+  key: ['...kkkk.....', '..kyyyyk....', '..ky..yk....', '..kyyyyk....', '...kyyk.....', '...kyyk.....', '...kyykkk...', '...kyyyyk...', '...kyykkk...', '...kyyyyk...', '...kkkkkk...', '............'],
   moon: ['....yyyy....', '..yyyyw.....', '.yyyw.......', '.yyw........', 'yyyw........', 'yyyw........', 'yyyw........', 'yyyw........', '.yyyw.......', '.yyyyw......', '..yyyyyyy...', '....yyyy....'],
   camera: ['............', '....kkkk....', 'kkkkgggkkkkk', 'kggggggggggk', 'kgggkkkkgygk', 'kggkcccckggk', 'kggkcwcckggk', 'kggkcccckggk', 'kgggkkkkgggk', 'kggggggggggk', 'kkkkkkkkkkkk', '............'],
   film: ['kkkkkkkkkkkk', 'kwkwkwkwkwkk', 'kkkkkkkkkkkk', 'kccckbbbkrrk', 'kccckbbbkrrk', 'kccckbbbkrrk', 'kccckbbbkrrk', 'kkkkkkkkkkkk', 'kwkwkwkwkwkk', 'kkkkkkkkkkkk', '............', '............'],
