@@ -2,16 +2,35 @@
 
 export type PhotoItem = { id: string; src: string; alt: string; title: string; note?: string; w: number; h: number }
 
-// Your own photos, used by the Fun Corner story and the lightbox.
-// To add one: drop the file into public/img/fun/ and add a line here (w and h are its real pixel size).
+// Your own photos. `about` is the portrait used in the hero and About; the rest are the travel photos in the Fun Corner story and the lightbox.
+// To add one: drop the file into public/img/travel/ and add a line here (w and h are its real pixel size).
 // `title` is the caption shown in the story. Aspect ratios are preserved everywhere.
+// The captions only say what is visible in each photo. Edit them to name the places yourself.
 export const photos: PhotoItem[] = [
-  { id: 'thinking', src: '/img/fun/thinking.jpg', alt: 'Soham in a navy suit and red tie with round gold glasses, hand on chin, looking to the side', title: 'Hmm.', w: 1199, h: 1312 },
-  { id: 'shh', src: '/img/fun/shh.jpg', alt: 'Soham in a white shirt with a navy blazer over his shoulders, a finger raised to his lips', title: 'Shhh.', w: 721, h: 1024 },
-  { id: 'ride', src: '/img/fun/ride.jpg', alt: 'Soham laughing with two friends in the back of an open vehicle under trees', title: 'Good company', w: 1440, h: 1440 },
-  { id: 'pool', src: '/img/fun/pool.jpg', alt: 'Soham lining up a shot at a pool table in a bright cafe', title: 'Lining up the shot', w: 1122, h: 1402 },
-  { id: 'orbs', src: '/img/fun/orbs.jpg', alt: 'A mirrored glass orb in a room full of glowing orbs, with a phone selfie reflected in it', title: 'A thousand tiny moons', w: 1528, h: 1528 },
   { id: 'about', src: '/img/about/soham.jpg', alt: 'Soham smiling, wearing round glasses and a striped shirt with headphones around his neck', title: "hi, i'm soham", w: 400, h: 400 },
+  { id: 'tokyotower', src: '/img/travel/tokyotower.jpg', alt: 'Looking up at the red-and-white lattice of Tokyo Tower against a blue sky with wispy clouds', title: 'Tokyo Tower', w: 1496, h: 1496 },
+  { id: 'nightstreet', src: '/img/travel/nightstreet.jpg', alt: 'A narrow street in Japan at night, with a red hydrant sign and paper lanterns strung above the road', title: 'A quiet street at night', w: 1528, h: 1528 },
+  { id: 'fuji', src: '/img/travel/fuji.jpg', alt: 'Mount Fuji rising behind a lake under a sky of heavy white clouds', title: 'Mount Fuji', w: 1600, h: 900 },
+  { id: 'lake', src: '/img/travel/lake.jpg', alt: 'A wide lake with small waves below a dramatic cloudy sky and dark hills', title: 'A wide lake', w: 1600, h: 900 },
+  { id: 'buddha', src: '/img/travel/buddha.jpg', alt: 'A large bronze seated Buddha statue seen close up, in a warm vintage-film look', title: 'The Great Buddha', w: 1528, h: 1528 },
+  { id: 'orbs', src: '/img/travel/orbs.jpg', alt: 'Hundreds of glowing glass orbs hanging in a dark room, lit in blue', title: 'A room of glass orbs', w: 1528, h: 1528 },
+  { id: 'orb', src: '/img/travel/orb.jpg', alt: 'A single large glass orb covered in glittering reflections, with many more behind it', title: 'One orb up close', w: 1528, h: 1528 },
+  { id: 'merlion', src: '/img/travel/merlion.jpg', alt: 'The Merlion statue spouting water in front of a harbour and tall buildings under a deep blue sky', title: 'The Merlion', w: 1528, h: 1528 },
+  { id: 'supertrees', src: '/img/travel/supertrees.jpg', alt: 'The giant tree-shaped Supertrees at Gardens by the Bay in Singapore, lit up against a night sky', title: 'The Supertrees at night', w: 1528, h: 1528 },
+  { id: 'temple', src: '/img/travel/temple.jpg', alt: 'A multi-tiered red and white Chinese-style temple under a bright blue sky', title: 'A red temple', w: 1496, h: 1496 },
+  { id: 'towers', src: '/img/travel/towers.jpg', alt: 'A bright street corner with glass skyscrapers in the distance and white clouds in a deep blue sky', title: 'Blue sky, glass towers', w: 1496, h: 1496 },
+  { id: 'mosque', src: '/img/travel/mosque.jpg', alt: 'A large pink mosque with a central dome and small domes, palm trees in front, under a blue sky', title: 'A pink-domed mosque', w: 1528, h: 1528 },
+  { id: 'timessq', src: '/img/travel/timessq.jpg', alt: 'Times Square at dusk, looking up between tall buildings covered in bright billboards, with a crowd below', title: 'Times Square', w: 1200, h: 1600 },
+  { id: 'monument', src: '/img/travel/monument.jpg', alt: 'A tall stone obelisk against a heavy cloudy sky, seen from a lawn', title: 'The Monument', w: 900, h: 1600 },
+  { id: 'castle', src: '/img/travel/castle.jpg', alt: 'A pale fairytale castle with blue-grey spires against a very blue sky', title: 'A fairytale castle', w: 1121, h: 1533 },
+  { id: 'hogwarts', src: '/img/travel/hogwarts.jpg', alt: 'A large stone castle on a rocky hill with towers, under a blue sky with white clouds', title: 'A castle on a rock', w: 1600, h: 853 },
+  { id: 'jackal', src: '/img/travel/jackal.jpg', alt: 'A golden-brown jackal standing in dry grass, looking toward the camera', title: 'Jackal in dry grass', w: 1600, h: 1060 },
+  { id: 'hills', src: '/img/travel/hills.jpg', alt: 'Layers of hazy blue hills seen from a high point, framed by trees', title: 'Hazy hills', w: 1600, h: 900 },
+  { id: 'sunbeams', src: '/img/travel/sunbeams.jpg', alt: 'Sunbeams fanning out from behind a cloud as the sun sets behind dark trees', title: 'Sunbeams', w: 1512, h: 1512 },
+  { id: 'palms', src: '/img/travel/palms.jpg', alt: 'Two tall palms leaning over a dry field with a large tree on the right', title: 'Leaning palms', w: 1600, h: 900 },
+  { id: 'pines', src: '/img/travel/pines.jpg', alt: 'A line of tall pine trunks lit from behind by the setting sun, above a still pond', title: 'Pines at sunset', w: 1600, h: 900 },
+  { id: 'dusk', src: '/img/travel/dusk.jpg', alt: 'Dark purple clouds across a dusk sky above a line of trees', title: 'Purple clouds at dusk', w: 1600, h: 900 },
+  { id: 'stream', src: '/img/travel/stream.jpg', alt: 'A first-person view of feet in sneakers on a rocky stream bank, looking down at the water', title: 'Looking down at a stream', w: 900, h: 1600 },
 ]
 
 export const projectSprite: Record<string, string> = {

@@ -51,7 +51,7 @@ Konami code, clicking the moon, six hidden keys, blacklight mode (UV button or t
 
 The Fun Corner is a small visual novel (`src/site/Fun.tsx`). Its script lives in `src/site/fun.ts`.
 
-- **Add a photo:** drop the file in `public/img/fun/`, add a line to `photos` in `src/site/data.ts` (use the photo's real width and height), then add a beat in `src/site/fun.ts` with `bg` set to that photo's id. Aspect ratios are kept as they are.
+- **Add a photo:** drop the file in `public/img/travel/`, add a line to `photos` in `src/site/data.ts` (use the photo's real width and height), then add a beat in `src/site/fun.ts` with `bg` set to that photo's id. Aspect ratios are kept as they are.
 - **Add a chapter:** add an entry to `chapters` and some `beats` that use its id. Chapters marked `locked: true` show as "coming soon".
 
 ## Menu and transitions
@@ -71,3 +71,7 @@ Each project card and detail header uses an original SVG illustration from `src/
 ## Certificates and the Code0 case study
 - Certificates live in `certificates` in `src/site/data.ts` (images in `public/img/certs/`) and show in the Resume section with a lightbox. Only what is printed on each certificate is stated. The IELTS report, transcript and bonafide certificate are deliberately not on the site because they carry personal details.
 - `content/case-studies/code0-product-assessment.md` is a document-style case study: its PDF is in `public/docs/` and its pages are rendered as two-page spreads in `public/img/cs/code0/`. The optional `format` field in the front matter changes the labels from slide deck to document.
+
+## Travel photos and music
+- The Fun Corner story now uses travel photos in `public/img/travel/` (listed in `photos` in `src/site/data.ts`, story in `src/site/fun.ts`). Captions only describe what is visible; edit them to name places, and add a beat in `fun.ts` for each new photo.
+- Music: five original WebAudio tracks (`src/site/music.ts`), selectable in the dock. To play your own free files (for example CC0 chiptune from itch.io or OpenGameArt), put the files in `public/audio/` and add them to `fileTracks` in `src/site/musicList.ts`.

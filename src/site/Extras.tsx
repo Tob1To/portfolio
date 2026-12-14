@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { musicPlaying, setMusicDark, setMusicVolume, startMusic, stopMusic } from './music'
-import { favourites, spotifyEmbeds } from './musicList'
+import { getMusicTrack, musicPlaying, musicTracks, setMusicDark, setMusicTrack, setMusicVolume, startMusic, stopMusic } from './music'
+import { favourites, freeFinds, spotifyEmbeds } from './musicList'
 import { Pixel } from './pixel'
 
 function rng(seed: string) {
@@ -232,16 +232,23 @@ export function MusicDock({ dark }: { dark: boolean }) {
   const [on, setOn] = useState(false)
   const [open, setOpen] = useState(false)
   const [vol, setVol] = useState(0.6)
+  const [track, setTrack] = useState(getMusicTrack())
+  const title = musicTracks.find((t) => t.id === track)?.title ?? 'Midnight loop'
   useEffect(() => { setMusicDark(dark) }, [dark])
   useEffect(() => () => { if (musicPlaying()) stopMusic() }, [])
   const toggle = () => {
-    if (on) { stopMusic(); setOn(false) } else { startMusic(vol); setOn(true) }
+    if (on) { stopMusic(); setOn(false) } else { startMusic(vol, track); setOn(true) }
+  }
+  const pick = (id: string) => {
+    setTrack(id)
+    if (on) setMusicTrack(id, vol)
+    else { startMusic(vol, id); setOn(true) }
   }
   return (
     <div className={`dock${open ? ' open' : ''}${on ? ' playing' : ''}`}>
       <div className="dock-bar">
         <button type="button" className="dock-play" onClick={toggle} aria-pressed={on} aria-label={on ? 'Pause music' : 'Play music'}>{on ? '❚❚' : '▶'}</button>
-        <span className="dock-title px"><b>{on ? 'Now playing' : 'Music'}</b><i>Midnight loop · original</i></span>
+        <span className="dock-title px"><b>{on ? 'Now playing' : 'Music'}</b><i>{title} · original</i></span>
         <span className="eq" aria-hidden><u /><u /><u /><u /></span>
         <button type="button" className="dock-more" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="More music">{open ? '✕' : '♫'}</button>
       </div>
@@ -250,7 +257,18 @@ export function MusicDock({ dark }: { dark: boolean }) {
           <label className="px dock-vol">Volume
             <input type="range" min={0} max={1} step={0.05} value={vol} onChange={(e) => { setVol(+e.target.value); setMusicVolume(+e.target.value) }} aria-label="Volume" />
           </label>
-          <p className="dock-note">The loop is composed live in your browser, so it is royalty free. The albums below belong to their artists, so they play from the official sources.</p>
+          <p className="px dock-h">Tracks</p>
+          <ul className="dock-tracks">
+            {musicTracks.map((t) => (
+              <li key={t.id}>
+                <button type="button" className={t.id === track ? 'on' : ''} onClick={() => pick(t.id)} aria-pressed={t.id === track}>
+                  <b>{t.title}</b>
+                  <span>{t.blurb}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="dock-note">These tracks are composed live in your browser, so they are original and royalty free. Scrolling into the Dark Hour muffles them, like going underwater.</p>
           <p className="px dock-h">On repeat for me</p>
           <ul className="dock-fav">
             {favourites.map((f) => (
@@ -260,6 +278,12 @@ export function MusicDock({ dark }: { dark: boolean }) {
           {spotifyEmbeds.map((e) => (
             <iframe key={e.id} title={e.title} className="dock-embed" src={`https://open.spotify.com/embed/${e.kind}/${e.id}?theme=0`} height={e.h} loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
           ))}
+          <p className="px dock-h">Free chiptune to grab</p>
+          <ul className="dock-fav">
+            {freeFinds.map((f) => (
+              <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer"><b>{f.title}</b><span className="px">{f.by} · {f.license} ↗</span></a></li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

@@ -129,7 +129,7 @@ export function FunStory({ openPhoto }: { openPhoto: (i: number) => void }) {
 
       {/* film strip of the photos */}
       <div className="vs-strip" role="list" aria-label="Photo scenes">
-        {photos.map((p, k) => (
+        {photos.map((p, k) => p.id === 'about' ? null : (
           <button key={p.id} type="button" role="listitem" className={beat.bg === p.id ? 'on' : ''} onClick={() => { const b = beats.findIndex((x) => x.bg === p.id); if (b >= 0) { setI(b); setAuto(false) } else openPhoto(k) }} aria-label={`Show photo: ${p.title}`}>
             <img src={p.src} alt="" width={p.w} height={p.h} loading="lazy" />
           </button>

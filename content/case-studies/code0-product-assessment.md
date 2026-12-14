@@ -33,7 +33,7 @@ links:
 
 Code0 is an AI engineering workspace that runs inside VS Code. I installed it, opened a group project in it (a multi-agent research assistant for scientific papers) and gave it five tasks. After every answer I checked it against the code. The result is a 36-page document with my experience report, fourteen ranked improvement ideas, three feature proposals and one full PRD.
 
-<div class="callout callout-note"><strong>Context:</strong> this was made for the Frigga Cloud Labs product management intern assessment. The project I tested on is a group project, not only my work, and I only tried one small repo of about 8,700 lines. What I say about large codebases is a guess, not a finding.</div>
+<div class="callout callout-note"><strong>Context:</strong> this was made as a product management intern assessment. The project I tested on is a group project, not only my work, and I only tried one small repo of about 8,700 lines. What I say about large codebases is a guess, not a finding.</div>
 
 ## What I tested
 
