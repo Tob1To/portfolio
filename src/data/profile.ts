@@ -19,8 +19,8 @@ export const contact = {
   phoneHref: 'tel:+919834093545',
   linkedin: 'https://www.linkedin.com/in/soham-kamble-88553a288',
   linkedinLabel: 'linkedin.com/in/soham-kamble-88553a288',
-  github: 'https://github.com/Shaaan2005',
-  githubLabel: 'github.com/Shaaan2005',
+  github: 'https://github.com/Tob1To',
+  githubLabel: 'github.com/Tob1To',
 }
 
 export const education = [
