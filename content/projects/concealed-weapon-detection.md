@@ -32,6 +32,8 @@ metrics:
     note: "X-ray detector"
 metricsNote: "All metrics are for the X-ray baggage detector only. mAP50 is an object-detection metric (mean average precision at 0.5 IoU), not classification accuracy. These are not results for the thermal pipeline or the full dual-modal system."
 links:
+  - label: "Certificate of authorship (ISICVA 2026)"
+    url: "/img/certs/isicva-authorship.jpg"
   - label: "Project materials (Google Drive)"
     url: "https://drive.google.com/drive/u/1/folders/1UudY4eRAAnX2E1KqPWJ0DRlH0FnlClku"
 ---

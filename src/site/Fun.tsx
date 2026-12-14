@@ -60,7 +60,8 @@ export function FunStory({ openPhoto }: { openPhoto: (i: number) => void }) {
   return (
     <div className="fun">
       <div ref={stage} className={`vstage${photo ? ' photo' : ' night'}`} tabIndex={0} onKeyDown={key} role="group" aria-label="Fun Corner story. Use the arrow keys or click to continue.">
-        {/* backdrop */}
+        {/* backdrop (photo scenes show it above the text box, never behind it) */}
+        <div className="vs-view">
         <div className="vs-bg" key={beat.bg}>
           {photo ? (
             <>
@@ -72,6 +73,7 @@ export function FunStory({ openPhoto }: { openPhoto: (i: number) => void }) {
           )}
         </div>
         <div className="vs-bars" aria-hidden><i /><i /></div>
+        </div>
 
         <div className="vs-top px">
           <span className="vs-ch"><b>{chapter.no}</b> {chapter.title}</span>

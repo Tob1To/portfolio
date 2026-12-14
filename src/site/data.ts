@@ -95,6 +95,18 @@ export const sections = [
 // Certificates shown in the Resume section. Only what is printed on each certificate.
 export const certificates: (PhotoItem & { issuer: string; kind: string; date: string; line: string })[] = [
   {
+    id: 'isicva',
+    src: '/img/certs/isicva-authorship.jpg',
+    alt: 'Certificate of Authorship for the research paper Multi-Modal Concealed Weapon Detection Using YOLOv8 on X-Ray and Thermal Imagery, ISICVA 2026, Techno International New Town, listing Soham Kamble among the authors',
+    title: 'Certificate of Authorship, ISICVA 2026',
+    issuer: 'Techno International New Town, Dept. of CSE',
+    kind: 'Research paper',
+    date: '13 – 14 Oct 2026',
+    line: 'Author / co-author of “Multi-Modal Concealed Weapon Detection Using YOLOv8 on X-Ray and Thermal Imagery”, 2nd International Symposium on Innovations in Computer Vision and Applications.',
+    w: 1755,
+    h: 1241,
+  },
+  {
     id: 'design',
     src: '/img/certs/design-registration.jpg',
     alt: 'Certificate of Registration of Design from the Patent Office, Government of India, Design No. 437333-001, for a helmet with bike ignition access sensor',
