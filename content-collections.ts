@@ -64,25 +64,6 @@ const caseStudies = defineCollection({
   transform: (doc) => ({ ...doc, slug: doc._meta.path }),
 })
 
-// Fun Corner posts. Add a Markdown file to publish a new post.
-const posts = defineCollection({
-  name: 'posts',
-  directory: 'content/fun-corner',
-  include: '**/*.md',
-  schema: z.object({
-    title: z.string(),
-    date: z.string(),
-    category: z.string(),
-    summary: z.string(),
-    emoji: z.string().default('✦'),
-    cover: z.string().optional(),
-    draft: z.boolean().default(false),
-    placeholder: z.boolean().default(false),
-    content: z.string(),
-  }),
-  transform: (doc) => ({ ...doc, slug: doc._meta.path }),
-})
-
 export default defineConfig({
-  collections: [projects, caseStudies, posts],
+  collections: [projects, caseStudies],
 })

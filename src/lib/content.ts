@@ -1,4 +1,4 @@
-import { allCaseStudies, allPosts, allProjects } from 'content-collections'
+import { allCaseStudies, allProjects } from 'content-collections'
 import { marked } from 'marked'
 
 // Image helper. Hosting is Vercel, which serves the original files from /public as-is.
@@ -42,21 +42,6 @@ export function withHeadingIds(html: string) {
 // Projects keep their explicit `order` — the first three are fixed by design.
 export const projects = [...allProjects].sort((a, b) => a.order - b.order)
 export const caseStudies = [...allCaseStudies].sort((a, b) => a.order - b.order)
-export const posts = [...allPosts]
-  .filter((p) => !p.draft)
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-
-export const postCategories = [
-  'Fun Facts About Me',
-  'Side Quests',
-  'Currently Obsessed With',
-  'Random Thoughts',
-  'Behind the Camera',
-  'Life Lately',
-  'Little Things I Like',
-  "Things I'm Exploring",
-]
-
 export function formatDate(d: string) {
   return new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -67,4 +52,3 @@ export function formatDate(d: string) {
 
 export type Project = (typeof allProjects)[number]
 export type CaseStudy = (typeof allCaseStudies)[number]
-export type Post = (typeof allPosts)[number]

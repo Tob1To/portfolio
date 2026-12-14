@@ -145,6 +145,6 @@ export const nav = [
   { to: '/projects', label: 'Projects' },
   { to: '/case-studies', label: 'Case Studies' },
   { to: '/resume', label: 'Resume' },
-  { to: '/fun-corner', label: 'Fun Corner' },
+  { to: '/blog', label: 'Blog' },
   { to: '/contact', label: 'Contact' },
 ] as const

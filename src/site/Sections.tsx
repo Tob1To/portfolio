@@ -1,16 +1,28 @@
 import { useRef, useState } from 'react'
 import { contact, education, experience, highlights, languageScore, leadership, profile, publications, skills } from '@/data/profile'
-import { caseStudies, cdn, formatDate, posts, projects, slideSrc } from '@/lib/content'
+import { caseStudies, cdn, projects, slideSrc } from '@/lib/content'
 import { Markdown } from '@/components/site/Markdown'
 import { ProjectDiagram } from '@/components/site/Diagrams'
-import { facts, hats, photos, projectSprite } from './data'
+import { blogSource, formatPostDate, useBlogPosts } from './blog'
+import { facts, hats, projectSprite } from './data'
 import { useCountUp, useInView } from './hooks'
+import { FunStory } from './Fun'
+import { Arcana, Warp, tiltHandlers } from './Flair'
+import { ProjectArt, hasArt } from './ProjectArt'
+import { Cipher, Constellation, Dialogue, IndexList, Uv } from './Extras'
 import { KeyPickup } from './keys'
 import { Pixel } from './pixel'
 
+const VN_LINES = [
+  "I'm Soham, an Electronics and Communication Engineering student at IIIT Naya Raipur.",
+  "I'm into AI, engineering, research and product thinking.",
+  'I like building things that are actually useful.',
+  'Interested in technology management and product roles, particularly around AI systems and the games industry.',
+  'Keep scrolling. Something happens at midnight.',
+]
+
 type Project = (typeof projects)[number]
 type Case = (typeof caseStudies)[number]
-type Post = (typeof posts)[number]
 
 export function Reveal({ children, className = '', delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const [ref, seen] = useInView<HTMLDivElement>(0.12)
@@ -24,7 +36,10 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
 function Head({ no, kicker, title, sprite, sub }: { no: string; kicker: string; title: React.ReactNode; sprite: string; sub?: string }) {
   return (
     <Reveal className="sec-head">
+      <span className="bg-no" aria-hidden>{no}</span>
+      <Arcana no={no} />
       <KeyPickup id={no} />
+      <Uv id={no} />
       <p className="px kicker"><span className="no">{no}</span><Pixel name={sprite} size={18} /> {kicker}</p>
       <h2 className="h-big">{title}</h2>
       {sub && <p className="sub">{sub}</p>}
@@ -45,7 +60,6 @@ function Stat({ value, label, note, run }: { value: string; label: string; note:
 }
 
 export function About({ go, onPhoto }: { go: (id: string) => void; onPhoto: (id: string) => void }) {
-  const [ref, seen] = useInView<HTMLDivElement>(0.3)
   const [hat, setHat] = useState(0)
   const timeline = [
     { when: '2023', what: 'Started B.Tech in ECE at IIIT Naya Raipur', detail: 'CGPA 7.87/10 · IELTS 7.5' },
@@ -57,106 +71,132 @@ export function About({ go, onPhoto }: { go: (id: string) => void; onPhoto: (id:
     { when: 'Now', what: 'Final-year project: Multi-Agent AI Research Assistant', detail: 'In progress' },
   ]
   const h = hats[hat]
+  const [tab, setTab] = useState<'profile' | 'hats' | 'toolbox' | 'traces' | 'highlights'>('profile')
+  const tabs = [
+    { id: 'profile', label: 'Profile', sprite: 'star' },
+    { id: 'hats', label: 'Four hats', sprite: 'helmet' },
+    { id: 'toolbox', label: 'Toolbox', sprite: 'pad' },
+    { id: 'traces', label: 'Traces', sprite: 'clock' },
+    { id: 'highlights', label: 'Highlights', sprite: 'heart' },
+  ] as const
   return (
     <section id="about" className="sec">
       <Head no="01" kicker="Status" title={<>About <em>me</em></>} sprite="star" />
-      <div className="about-grid">
-        <Reveal className="about-pic">
-          <button type="button" className="polaroid big" onClick={() => onPhoto('about')} aria-label="Open portrait photo">
-            <span className="tape" />
-            <img src="/img/about/soham.jpg" alt="Soham smiling at a cafe, wearing round glasses and a striped shirt" width={900} height={1600} loading="lazy" />
-            <span className="hand">hi, i'm soham</span>
+      <div className="profile">
+        <Reveal className="pf-card">
+          <button type="button" className="pf-photo" onClick={() => onPhoto('about')} aria-label="Open portrait photo">
+            <img src="/img/about/soham.jpg" alt="Soham smiling, wearing round glasses and a striped shirt with headphones around his neck" width={400} height={400} loading="lazy" />
+            <i className="pf-scan" aria-hidden />
+            <span className="pf-tag px">ID · 2027</span>
           </button>
-        </Reveal>
-        <Reveal className="about-text" delay={120}>
-          <div className="menu-card">
-            <dl>
-              <dt className="px">NAME</dt><dd>{profile.name}</dd>
-              <dt className="px">CLASS</dt><dd>{education[0].degree}</dd>
-              <dt className="px">CAMPUS</dt><dd>IIIT Naya Raipur · {education[0].period}</dd>
-              <dt className="px">GPA</dt><dd>{education[0].detail.replace('CGPA: ', '')} · {languageScore.replace('English proficiency: ', '')}</dd>
-              <dt className="px">BASE</dt><dd>{profile.location}</dd>
-            </dl>
-          </div>
-          <p className="lede">
-            I'm Soham, an Electronics and Communication Engineering student at IIIT Naya Raipur. I'm into AI, engineering, research and product thinking, and I like building things that are actually useful. Sometimes that's a helmet that won't let a bike start. Sometimes it's a slide deck explaining why a product page undersells.
-          </p>
-          <p className="muted">{profile.summary}</p>
-        </Reveal>
-      </div>
-
-      <div ref={ref} className="stats">
-        {highlights.map((s) => (
-          <Stat key={s.label} {...s} run={seen} />
-        ))}
-      </div>
-
-      <Reveal className="hats">
-        <p className="px kicker">The four hats I wear</p>
-        <div className="hat-tabs" role="tablist">
-          {hats.map((x, i) => (
-            <button key={x.k} type="button" role="tab" aria-selected={hat === i} className={hat === i ? 'on' : ''} onClick={() => setHat(i)}>
-              <Pixel name={x.sprite} size={28} />
-              <span className="px">{x.k}</span>
-            </button>
-          ))}
-        </div>
-        <div className="hat-body" role="tabpanel">
-          <span className="rn">0{hat + 1}</span>
-          <h3>{h.k}</h3>
-          <p>{h.body}</p>
-          <button type="button" className="btn small" onClick={() => go(h.to)}>{h.cta} →</button>
-        </div>
-      </Reveal>
-
-      <div className="about-2">
-        <Reveal>
-          <p className="px kicker">The quick version</p>
-          <ul className="notes">
-            {facts.map((f, i) => (
-              <li key={f.text} style={{ ['--r' as string]: `${i % 2 ? 1.2 : -1.2}deg` }}>
-                <Pixel name={f.sprite} size={30} />
-                <span>{f.text}</span>
-              </li>
-            ))}
+          <p className="pf-name">{profile.name}</p>
+          <p className="px pf-sub">Electronics &amp; Communication · IIIT Naya Raipur</p>
+          <ul className="pf-chips">
+            {hats.map((x) => <li key={x.k} className="px"><Pixel name={x.sprite} size={16} /> {x.k}</li>)}
           </ul>
+          <dl className="pf-mini">
+            <div><dt className="px">Base</dt><dd>{profile.location}</dd></div>
+            <div><dt className="px">Batch</dt><dd>{education[0].period}</dd></div>
+            <div><dt className="px">Focus</dt><dd>AI · engineering · product</dd></div>
+          </dl>
         </Reveal>
-        <Reveal delay={100}>
-          <p className="px kicker">Toolbox</p>
-          <div className="toolbox">
-            {skills.map((s) => (
-              <div key={s.group}>
-                <h4 className="px">{s.group}</h4>
-                <p>{s.items.map((it) => <span className="chip" key={it}>{it}</span>)}</p>
-              </div>
+
+        <Reveal className="pf-panel" delay={100}>
+          <div className="pf-tabs" role="tablist" aria-label="Profile sections">
+            {tabs.map((t, i) => (
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+                <span className="px pf-i">{String(i + 1).padStart(2, '0')}</span>
+                <Pixel name={t.sprite} size={20} />
+                <span className="px">{t.label}</span>
+              </button>
             ))}
+          </div>
+          <div className="pf-body" key={tab} role="tabpanel">
+            {tab === 'profile' && (
+              <>
+                <dl className="pf-table">
+                  <dt className="px">Name</dt><dd>{profile.name}</dd>
+                  <dt className="px">Class</dt><dd>{education[0].degree}</dd>
+                  <dt className="px">Campus</dt><dd>IIIT Naya Raipur · {education[0].period}</dd>
+                  <dt className="px">GPA</dt><dd>{education[0].detail.replace('CGPA: ', '')} · {languageScore.replace('English proficiency: ', '')}</dd>
+                  <dt className="px">Base</dt><dd>{profile.location}</dd>
+                </dl>
+                <p className="lede">I'm Soham, an Electronics and Communication Engineering student at IIIT Naya Raipur. I'm into AI, engineering, research and product thinking, and I like building things that are actually useful. Sometimes that's a helmet that won't let a bike start. Sometimes it's a slide deck explaining why a product page undersells.</p>
+                <p className="muted">{profile.summary}</p>
+              </>
+            )}
+            {tab === 'hats' && (
+              <div className="hats-in">
+                <div className="hat-tabs" role="tablist">
+                  {hats.map((x, i) => (
+                    <button key={x.k} type="button" role="tab" aria-selected={hat === i} className={hat === i ? 'on' : ''} onClick={() => setHat(i)}>
+                      <Pixel name={x.sprite} size={26} />
+                      <span className="px">{x.k}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="hat-body" role="tabpanel">
+                  <span className="rn">0{hat + 1}</span>
+                  <h3>{h.k}</h3>
+                  <p>{h.body}</p>
+                  <button type="button" className="btn small" onClick={() => go(h.to)}>{h.cta} →</button>
+                </div>
+              </div>
+            )}
+            {tab === 'toolbox' && (
+              <div className="toolbox">
+                {skills.map((s) => (
+                  <div key={s.group}>
+                    <h4 className="px">{s.group}</h4>
+                    <p>{s.items.map((it) => <span className="chip" key={it}>{it}</span>)}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {tab === 'traces' && (
+              <ol className="timeline">
+                {timeline.map((t) => (
+                  <li key={t.what}>
+                    <span className="when px">{t.when}</span>
+                    <b>{t.what}</b>
+                    <small>{t.detail}</small>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {tab === 'highlights' && (
+              <>
+                <div className="stats">
+                  {highlights.map((x) => <Stat key={x.label} {...x} run />)}
+                </div>
+                <ul className="notes">
+                  {facts.map((f, i) => (
+                    <li key={f.text} style={{ ['--r' as string]: `${i % 2 ? 1.2 : -1.2}deg` }}>
+                      <Pixel name={f.sprite} size={30} />
+                      <span>{f.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </Reveal>
       </div>
 
       <Reveal>
-        <p className="px kicker">So far</p>
-        <ol className="timeline">
-          {timeline.map((t) => (
-            <li key={t.what}>
-              <span className="when px">{t.when}</span>
-              <b>{t.what}</b>
-              <small>{t.detail}</small>
-            </li>
-          ))}
-        </ol>
+        <Dialogue portrait="/img/about/soham.jpg" lines={VN_LINES} />
       </Reveal>
     </section>
   )
 }
 
 /* ============ PROJECTS ============ */
-function WorkCard({ img, alt, no, cat, title, desc, tags, sprite, cta, open, delay }: { img?: string; alt: string; no: string; cat: string; title: string; desc: string; tags: string[]; sprite: string; cta: string; open: () => void; delay: number }) {
+function WorkCard({ art, img, alt, no, cat, title, desc, tags, sprite, cta, open, delay }: { art?: React.ReactNode; img?: string; alt: string; no: string; cat: string; title: string; desc: string; tags: string[]; sprite: string; cta: string; open: () => void; delay: number }) {
   return (
     <Reveal delay={delay}>
-      <button type="button" className="work" onClick={open} aria-label={`${cta}: ${title}`}>
+      <button type="button" className="work" onClick={open} aria-label={`${cta}: ${title}`} {...tiltHandlers()}>
         <span className="work-img">
-          {img ? <img src={img} alt={alt} loading="lazy" draggable={false} /> : null}
+          {art ?? (img ? <img src={img} alt={alt} loading="lazy" draggable={false} /> : null)}
           <span className="work-no px">{no}</span>
           <span className="work-sprite"><Pixel name={sprite} size={34} /></span>
         </span>
@@ -171,14 +211,23 @@ function WorkCard({ img, alt, no, cat, title, desc, tags, sprite, cta, open, del
 }
 
 export function Projects({ open }: { open: (slug: string) => void }) {
+  const [view, setView] = useState<'grid' | 'index'>('grid')
   return (
     <section id="projects" className="sec">
       <Head no="02" kicker="Work" title={<>Selected <em>projects</em></>} sprite="helmet" sub="Technical work: things built, tested, simulated or researched." />
-      <div className="work-grid">
-        {projects.map((p, i) => (
-          <WorkCard key={p.slug} img={p.cover ? cdn(p.cover, 900) : undefined} alt={p.coverCaption ?? p.title} no={String(i + 1).padStart(2, '0')} cat={p.category} title={p.shortTitle} desc={p.summary} tags={p.tags} sprite={projectSprite[p.slug] ?? 'star'} cta="View project" open={() => open(p.slug)} delay={(i % 2) * 90} />
-        ))}
+      <div className="view-toggle px" role="group" aria-label="Project view">
+        <button type="button" className={view === 'grid' ? 'on' : ''} onClick={() => setView('grid')}>Cards</button>
+        <button type="button" className={view === 'index' ? 'on' : ''} onClick={() => setView('index')}>Index</button>
       </div>
+      {view === 'grid' ? (
+        <div className="work-grid">
+          {projects.map((p, i) => (
+            <WorkCard key={p.slug} art={hasArt(p.slug) ? <ProjectArt slug={p.slug} /> : undefined} img={p.cover ? cdn(p.cover, 900) : undefined} alt={p.coverCaption ?? p.title} no={String(i + 1).padStart(2, '0')} cat={p.category} title={p.shortTitle} desc={p.summary} tags={p.tags} sprite={projectSprite[p.slug] ?? 'star'} cta="View project" open={() => open(p.slug)} delay={(i % 2) * 90} />
+          ))}
+        </div>
+      ) : (
+        <IndexList open={open} items={projects.map((p, i) => ({ slug: p.slug, no: String(i + 1).padStart(2, '0'), title: p.shortTitle, cat: p.category, img: p.cover ? cdn(p.cover, 900) : undefined }))} />
+      )}
     </section>
   )
 }
@@ -208,7 +257,12 @@ export function ProjectDetail({ p, go }: { p: Project; go: (slug: string) => voi
         {p.period && (<><dt className="px">Period</dt><dd>{p.period}</dd></>)}
         <dt className="px">Tools</dt><dd>{p.tags.map((t) => <span className="chip" key={t}>{t}</span>)}</dd>
       </dl>
-      {p.cover && (
+      {hasArt(p.slug) ? (
+        <figure className="cover art-cover">
+          <ProjectArt slug={p.slug} />
+          <figcaption>{p.coverCaption ?? 'Illustration of the concept.'}</figcaption>
+        </figure>
+      ) : p.cover && (
         <figure className="cover">
           <img src={cdn(p.cover, 1400)} alt={p.coverCaption ?? p.title} loading="lazy" />
           {p.coverCaption && <figcaption>{p.coverCaption}</figcaption>}
@@ -229,6 +283,7 @@ export function ProjectDetail({ p, go }: { p: Project; go: (slug: string) => voi
         </>
       )}
       <ProjectDiagram id={p.diagram} />
+      <Constellation seed={p.slug} labels={p.tags} caption="Tools and ideas behind this project, drawn as a star map" />
       <div className="chapters"><Markdown source={p.content} /></div>
       {projects.length > 1 && (() => {
         const n = projects[(i + 1) % projects.length]
@@ -247,12 +302,19 @@ export function ProjectDetail({ p, go }: { p: Project; go: (slug: string) => voi
 
 /* ============ CASE STUDIES ============ */
 export function Cases({ open }: { open: (slug: string) => void }) {
+  const row = useRef<HTMLDivElement>(null)
+  const move = (d: number) => row.current?.scrollBy({ left: d * Math.min(600, window.innerWidth * 0.8), behavior: 'smooth' })
   return (
     <section id="cases" className="sec">
-      <Head no="03" kicker="Thinking" title={<>Case <em>studies</em></>} sprite="film" sub="Product, market and business analysis: the questions asked, how I answered them, and what I'd do next. Each one is a full slide deck." />
-      <div className="work-grid cases">
+      <Head no="03" kicker="Thinking" title={<>Case <em>studies</em></>} sprite="film" sub="Product, market and business analysis: the questions asked, how I answered them, and what I'd do next. Each one is a full slide deck. Hop on and ride along." />
+      <div className="train-ctrl px">
+        <button type="button" onClick={() => move(-1)} aria-label="Previous carriage">←</button>
+        <span>Drag or scroll sideways</span>
+        <button type="button" onClick={() => move(1)} aria-label="Next carriage">→</button>
+      </div>
+      <div ref={row} className="work-grid cases train" tabIndex={0} aria-label="Case studies, scroll sideways">
         {caseStudies.map((c, i) => (
-          <WorkCard key={c.slug} img={cdn(slideSrc(c.slides, 0), 900)} alt={`Title slide of ${c.title}`} no={String(i + 1).padStart(2, '0')} cat={c.discipline} title={c.title} desc={c.question} tags={c.methods} sprite="film" cta="Open case study" open={() => open(c.slug)} delay={(i % 2) * 90} />
+          <WorkCard key={c.slug} img={cdn(slideSrc(c.slides, 0), 900)} alt={`Title slide of ${c.title}`} no={String(i + 1).padStart(2, '0')} cat={c.discipline} title={c.title} desc={c.question} tags={c.methods} sprite="film" cta="Open case study" open={() => open(c.slug)} delay={0} />
         ))}
       </div>
     </section>
@@ -309,6 +371,7 @@ export function CaseDetail({ c, go: goTo }: { c: Case; go: (slug: string) => voi
           <a className="btn small ghost" key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>
         ))}
       </p>
+      <Constellation seed={c.slug} labels={c.methods} caption="Methods used in this case study, drawn as a star map" />
       <div className="chapters"><Markdown source={c.content} /></div>
       {caseStudies.length > 1 && (() => {
         const n = caseStudies[(i0 + 1) % caseStudies.length]
@@ -318,92 +381,49 @@ export function CaseDetail({ c, go: goTo }: { c: Case; go: (slug: string) => voi
   )
 }
 
-/* ============ FUN CORNER ============ */
-function Polaroid({ p, i, z, bump, open }: { p: (typeof photos)[number]; i: number; z: number; bump: () => number; open: () => void }) {
-  const [pos, setPos] = useState({ x: 0, y: 0 })
-  const [zi, setZi] = useState(z)
-  const st = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null)
-  const rot = [-4, 3, -2, 5, -5, 2][i % 6]
-  const down = (e: React.PointerEvent) => {
-    if (e.pointerType === 'touch') return
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    st.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false }
-    setZi(bump())
-  }
-  const move = (e: React.PointerEvent) => {
-    const s = st.current
-    if (!s) return
-    const dx = e.clientX - s.sx
-    const dy = e.clientY - s.sy
-    if (Math.abs(dx) + Math.abs(dy) > 6) s.moved = true
-    if (s.moved) setPos({ x: s.ox + dx, y: s.oy + dy })
-  }
-  const up = () => {
-    const s = st.current
-    st.current = null
-    if (s && !s.moved) open()
-  }
+/* ============ BLOG ============ */
+export function Blog() {
+  const [ref, seen] = useInView<HTMLDivElement>(0.1)
+  const { posts, state } = useBlogPosts()
   return (
-    <div className="pol-slot" style={{ zIndex: zi }}>
-      <button
-        type="button"
-        className="polaroid dev"
-        style={{ ['--rot' as string]: `${rot}deg`, ['--i' as string]: i, transform: `translate(${pos.x}px, ${pos.y}px) rotate(${rot}deg)` }}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onClick={(e) => {
-          if (e.detail === 0) open()
-        }}
-        aria-label={`Open photo: ${p.title}`}
-      >
-        <span className="tape" />
-        <span className="ph" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
-          <img src={p.src} alt={p.alt} width={p.w} height={p.h} loading="lazy" draggable={false} />
-        </span>
-        <span className="hand">{p.title}</span>
-      </button>
-    </div>
-  )
-}
-
-export function Fun({ openPhoto, openPost }: { openPhoto: (i: number) => void; openPost: (slug: string) => void }) {
-  const [ref, seen] = useInView<HTMLDivElement>(0.15)
-  const zc = useRef(10)
-  const bump = () => ++zc.current
-  return (
-    <section id="fun" className="sec wide">
-      <Head no="04" kicker="Darkroom" title={<>Fun <em>corner</em></>} sprite="camera" sub="Photos and little notes from outside the CV. Drag the polaroids around, tap one to see it full size." />
-      <div ref={ref} className={`wall ${seen ? 'developed' : ''}`}>
-        {photos.map((p, i) => (
-          <Polaroid key={p.id} p={p} i={i} z={i + 1} bump={bump} open={() => openPhoto(i)} />
+    <section id="blog" className="sec">
+      <Head no="05" kicker="Writing" title={<>The <em>blog</em></>} sprite="pad" sub={blogSource ? `Notes and write-ups, pulled live from ${blogSource.name}.` : 'Notes and write-ups. The first posts are on their way.'} />
+      <div ref={ref} className={`blog-list ${seen ? 'in' : ''}`}>
+        {state === 'loading' && [0, 1, 2].map((i) => <div key={i} className="post skel" aria-hidden />)}
+        {posts.map((p, i) => (
+          <a key={p.url} className="post" href={p.url} target="_blank" rel="noopener noreferrer" style={{ ['--i' as string]: i }}>
+            <span className="post-date px">{formatPostDate(p.date)}{p.minutes ? ` · ${p.minutes} min read` : ''}</span>
+            <span className="post-body">
+              <span className="post-title">{p.title}</span>
+              {p.excerpt && <span className="post-excerpt">{p.excerpt}</span>}
+              {p.tags.length > 0 && <span className="work-tags">{p.tags.slice(0, 4).map((t) => <span className="chip" key={t}>{t}</span>)}</span>}
+            </span>
+            {p.cover ? <img className="post-cover" src={p.cover} alt="" loading="lazy" /> : <span className="post-cover none"><Pixel name="pad" size={40} /></span>}
+            <span className="post-go px">Read on {blogSource?.name} ↗</span>
+          </a>
         ))}
+        {(state === 'empty' || state === 'error') && (
+          <div className="post empty">
+            <span className="post-title">{state === 'error' ? 'Could not load the posts right now.' : 'Writing soon.'}</span>
+            <span className="post-excerpt">{state === 'error' && blogSource ? <>You can read them directly on <a href={blogSource.url} target="_blank" rel="noopener noreferrer">{blogSource.name}</a>.</> : 'The first posts will show up here as soon as they are published.'}</span>
+          </div>
+        )}
       </div>
-      <Reveal>
-        <p className="px kicker"><Pixel name="mail" size={20} /> Journal</p>
-        <div className="journal">
-          {posts.map((n) => (
-            <button key={n.slug} type="button" className={`entry ${n.placeholder ? 'draft' : ''}`} onClick={() => openPost(n.slug)}>
-              <span className="emoji" aria-hidden>{n.emoji}</span>
-              <span className="px">{n.category}{n.placeholder ? ' · draft' : ''}</span>
-              <b>{n.title}</b>
-              <small>{formatDate(n.date)}</small>
-            </button>
-          ))}
-        </div>
-      </Reveal>
+      {blogSource && (
+        <p className="blog-all"><a className="px" href={blogSource.url} target="_blank" rel="noopener noreferrer">All posts on {blogSource.name} →</a></p>
+      )}
     </section>
   )
 }
 
-export function PostDetail({ n }: { n: Post }) {
+/* ============ FUN CORNER ============ */
+export function Fun({ openPhoto }: { openPhoto: (i: number) => void }) {
   return (
-    <article className="detail">
-      <p className="px kicker">{n.category} · {formatDate(n.date)}</p>
-      <h2 className="h-mid">{n.emoji} {n.title}</h2>
-      <p className="lede">{n.summary}</p>
-      <Markdown source={n.content} />
-    </article>
+    <section id="fun" className="sec wide">
+      <Head no="04" kicker="After hours" title={<>Fun <em>corner</em></>} sprite="camera" sub="The person behind the portfolio, told as a small visual novel. Click or press the arrow keys to turn the page." />
+      <FunStory openPhoto={openPhoto} />
+      <Reveal><Warp openPhoto={openPhoto} /></Reveal>
+    </section>
   )
 }
 
@@ -411,14 +431,23 @@ export function PostDetail({ n }: { n: Post }) {
 export function Resume() {
   return (
     <section id="resume" className="sec">
-      <Head no="05" kicker="Save point" title={<>The <em>resume</em></>} sprite="floppy" />
+      <Head no="06" kicker="Save point" title={<>The <em>resume</em></>} sprite="floppy" />
       <div className="resume-grid">
-        <Reveal className="save-card">
-          <Pixel name="floppy" size={96} />
-          <h3>Soham_Kamble_CV.pdf</h3>
-          <p className="muted">The full CV, one page.</p>
-          <a className="btn" href={profile.resumePdf} download>Save data (download)</a>
-          <a className="btn ghost" href={profile.resumePdf} target="_blank" rel="noreferrer">Open in new tab</a>
+        <Reveal className="pass">
+          <div className="pass-main">
+            <p className="px pass-top"><Pixel name="train" size={22} /> Rail pass · No. 2027</p>
+            <dl>
+              <div><dt className="px">Passenger</dt><dd>{profile.name}</dd></div>
+              <div><dt className="px">From</dt><dd>IIIT Naya Raipur</dd></div>
+              <div><dt className="px">Class</dt><dd>B.Tech, ECE · {education[0].period}</dd></div>
+              <div><dt className="px">Next stop</dt><dd>Technology and product roles</dd></div>
+            </dl>
+          </div>
+          <div className="pass-stub">
+            <Pixel name="floppy" size={56} />
+            <a className="btn" href={profile.resumePdf} download>Download CV</a>
+            <a className="btn ghost" href={profile.resumePdf} target="_blank" rel="noreferrer">Open in new tab</a>
+          </div>
         </Reveal>
         <Reveal className="cv" delay={100}>
           <h3 className="px">Education</h3>
@@ -471,13 +500,14 @@ export function Contact({ toast }: { toast: (t: string, sprite?: string) => void
   }
   return (
     <section id="contact" className="sec">
-      <Head no="06" kicker="Dawn" title={<>Say <em>hello</em></>} sprite="mail" sub="Interested in technology management and product roles, particularly around AI systems and the games industry." />
+      <Head no="07" kicker="Dawn" title={<>Say <em>hello</em></>} sprite="mail" sub="Interested in technology management and product roles, particularly around AI systems and the games industry." />
       <div className="contact-grid">
         <Reveal className="contact-links">
           <a href={`mailto:${contact.email}`}><Pixel name="mail" size={34} /><span><b className="px">EMAIL</b>{contact.email}</span></a>
           <a href={contact.phoneHref}><Pixel name="phone" size={34} /><span><b className="px">PHONE</b>{contact.phone}</span></a>
           <a href={contact.linkedin} target="_blank" rel="noreferrer"><Pixel name="chat" size={34} /><span><b className="px">LINKEDIN</b>{contact.linkedinLabel}</span></a>
           <a href={contact.github} target="_blank" rel="noreferrer"><Pixel name="pad" size={34} /><span><b className="px">GITHUB</b>{contact.githubLabel}</span></a>
+          <button type="button" className="copy-mail px" onClick={() => { void navigator.clipboard?.writeText(contact.email).then(() => toast('Email copied')).catch(() => toast('Could not copy. Select it instead.')) }}>Copy email address</button>
         </Reveal>
         <Reveal delay={100}>
           <form className="form" onSubmit={submit}>
@@ -512,7 +542,8 @@ export function Footer() {
     <footer className="foot">
       <Pixel name="moon" size={36} />
       <p className="px">© {new Date().getFullYear()} {profile.name} · built with pixels and moonlight</p>
-      <p className="px hintf">psst: try the Konami code, click the moon, or pet the cat.</p>
+      <p className="px hintf">psst: try the Konami code, click the moon, or press U for blacklight.</p>
+      <Cipher />
     </footer>
   )
 }

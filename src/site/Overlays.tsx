@@ -114,36 +114,6 @@ export function Reticle() {
   return on ? <div ref={ref} className="reticle" aria-hidden><i /><i /><i /><i /></div> : null
 }
 
-/* ---------- Pixel cat that walks along the bottom as you scroll ---------- */
-const barks = ['wan!', 'bork.', '*tail wags*', 'carpe diem.', 'keep scrolling.', 'the moon is out.', 'any keys?', 'photo?']
-export function Shiba({ onPet }: { onPet: () => void }) {
-  const [line, setLine] = useState<string | null>(null)
-  const [dir, setDir] = useState(1)
-  const last = useRef(0)
-  useEffect(() => {
-    const f = () => {
-      const y = window.scrollY
-      if (Math.abs(y - last.current) > 4) setDir(y > last.current ? 1 : -1)
-      last.current = y
-    }
-    window.addEventListener('scroll', f, { passive: true })
-    return () => window.removeEventListener('scroll', f)
-  }, [])
-  const pet = () => {
-    setLine(barks[Math.floor(Math.random() * barks.length)])
-    onPet()
-    window.setTimeout(() => setLine(null), 1800)
-  }
-  return (
-    <button type="button" className="shiba" onClick={pet} aria-label="Pet the pixel shiba inu">
-      {line && <span className="shiba-say px">{line}</span>}
-      <span className="shiba-body" style={{ transform: `scaleX(${dir})` }}>
-        <Pixel name="dog" size={46} />
-      </span>
-    </button>
-  )
-}
-
 /* ---------- Toasts ---------- */
 export type ToastMsg = { id: number; text: string; sprite?: string }
 export function Toasts({ items }: { items: ToastMsg[] }) {

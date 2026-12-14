@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from '@tanstack/react-router'
-import { caseStudies, posts, projects } from '@/lib/content'
+import { caseStudies, projects } from '@/lib/content'
 import { photos, sections } from './data'
 import { Hero } from './Hero'
 import { playSound, useNow, useScrollVars } from './hooks'
-import { Lightbox, Modal, Reticle, Shiba, Toasts, Viewfinder, type ToastMsg } from './Overlays'
+import { Lightbox, Modal, Reticle, Toasts, Viewfinder, type ToastMsg } from './Overlays'
+import { Intro, MusicDock, P3Menu, Rail, Wipe } from './Extras'
 import { KEY_IDS, KeyCounter, KeysCtx } from './keys'
 import { Pixel } from './pixel'
 import { Water } from './Water'
-import { About, CaseDetail, Cases, Contact, Footer, Fun, Marquee, PostDetail, ProjectDetail, Projects, Resume } from './Sections'
+import { About, Blog, CaseDetail, Cases, Contact, Footer, Fun, Marquee, ProjectDetail, Projects, Resume } from './Sections'
 
-type ModalState = { kind: 'project' | 'case' | 'post'; slug: string } | null
+type ModalState = { kind: 'project' | 'case'; slug: string } | null
 
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
 const PHASES = ['crescent', 'half', 'full', 'red'] as const
@@ -35,6 +36,9 @@ export function Site() {
   const [toasts, setToasts] = useState<ToastMsg[]>([])
   const [found, setFound] = useState<string[]>([])
   const [allKeys, setAllKeys] = useState(false)
+  const [uv, setUv] = useState(false)
+  const [p3, setP3] = useState(false)
+  const [wipe, setWipe] = useState<{ label: string; no: string; k: number } | null>(null)
   const soundRef = useRef(false)
   const darkRef = useRef(false)
   const tid = useRef(0)
@@ -71,9 +75,45 @@ export function Site() {
     }
   }, [toast])
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('uv', uv)
+    if (!uv) return
+    let raf = 0
+    const mv = (e: PointerEvent) => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        document.documentElement.style.setProperty('--mx', `${e.clientX}px`)
+        document.documentElement.style.setProperty('--my', `${e.clientY}px`)
+      })
+    }
+    window.addEventListener('pointermove', mv)
+    window.addEventListener('pointerdown', mv)
+    return () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerdown', mv); cancelAnimationFrame(raf) }
+  }, [uv])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (/INPUT|TEXTAREA|SELECT/.test(el.tagName) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'u' || e.key === 'U') setUv((v) => !v)
+      if (e.key === 'm' || e.key === 'M') setP3((v) => !v)
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
+
   const scrollTo = useCallback((id: string) => {
     setMenu(false)
-    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+    setP3(false)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const el = document.getElementById(id)
+    if (reduce || !el) {
+      el?.scrollIntoView({ behavior: 'auto', block: 'start' })
+      return
+    }
+    const idx = sections.findIndex((s) => s.id === id)
+    setWipe({ label: sections[idx]?.label ?? '', no: String(idx + 1).padStart(2, '0'), k: Date.now() })
+    window.setTimeout(() => el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' }), 420)
+    window.setTimeout(() => setWipe(null), 1100)
   }, [])
 
   const openModal = useCallback((m: ModalState) => {
@@ -94,9 +134,8 @@ export function Site() {
     const [a, b] = parts
     if (a === 'projects' && b && projects.some((p) => p.slug === b)) setModal({ kind: 'project', slug: b })
     else if (a === 'case-studies' && b && caseStudies.some((c) => c.slug === b)) setModal({ kind: 'case', slug: b })
-    else if (a === 'fun-corner' && b && posts.some((p) => p.slug === b)) setModal({ kind: 'post', slug: b })
     else {
-      const map: Record<string, string> = { about: 'about', projects: 'projects', 'case-studies': 'cases', resume: 'resume', 'fun-corner': 'fun', contact: 'contact' }
+      const map: Record<string, string> = { about: 'about', projects: 'projects', 'case-studies': 'cases', resume: 'resume', blog: 'blog', 'fun-corner': 'blog', contact: 'contact' }
       if (a && map[a]) window.setTimeout(() => document.getElementById(map[a])?.scrollIntoView(), 250)
     }
     // eslint-disable-next-line no-console
@@ -204,11 +243,18 @@ export function Site() {
   const clock = now ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` : '--:--'
   const project = modal?.kind === 'project' ? projects.find((p) => p.slug === modal.slug) : undefined
   const study = modal?.kind === 'case' ? caseStudies.find((c) => c.slug === modal.slug) : undefined
-  const post = modal?.kind === 'post' ? posts.find((p) => p.slug === modal.slug) : undefined
 
   return (
     <KeysCtx.Provider value={{ found, collect }}>
     <div className={`site ${dark ? 'is-dark' : 'is-dusk'}`}>
+      <a className="skip" href="#about">Skip to content</a>
+      <div className="progress" aria-hidden />
+      <Intro />
+      <P3Menu open={p3} stops={sections} active={active} go={scrollTo} onClose={() => setP3(false)} />
+      {wipe && <Wipe key={wipe.k} label={wipe.label} no={wipe.no} />}
+      <MusicDock dark={dark} />
+      <div className="uv-dark" aria-hidden />
+      <Rail stops={sections} active={active} go={scrollTo} />
       <Water />
       <div className="grain" aria-hidden />
       <div className="scan" aria-hidden />
@@ -221,7 +267,7 @@ export function Site() {
         <a className="brand px" href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
           <Pixel name="moon" size={22} /> Soham Kamble
         </a>
-        <button type="button" className="burger px" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Menu">{menu ? '✕' : '≡'}</button>
+        <button type="button" className="burger px" onClick={() => setP3(true)} aria-label="Open menu">≡</button>
         <ul className={menu ? 'open' : ''}>
           {sections.map((s) => (
             <li key={s.id}>
@@ -230,9 +276,11 @@ export function Site() {
           ))}
         </ul>
         <div className="hud px">
+          <button type="button" className="snd menu-btn" onClick={() => setP3(true)} aria-label="Open menu (M)">Menu</button>
           <KeyCounter />
           <span className="clock" title={dark ? 'The Dark Hour' : 'Your local time'}>{dark ? '24:00' : clock}</span>
           <span className="hour-tag">{dark ? 'DARK HOUR' : 'ALMOST MIDNIGHT'}</span>
+          <button type="button" className="snd" onClick={() => { setUv((v) => !v); if (!uv) toast('Blacklight on. Move around and look closely.') }} aria-pressed={uv} aria-label="Toggle blacklight">{uv ? 'UV on' : 'UV'}</button>
           <button type="button" className="snd" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>{sound ? '♪ on' : '♪ off'}</button>
         </div>
       </nav>
@@ -243,12 +291,12 @@ export function Site() {
         <About go={scrollTo} onPhoto={(id) => setLb(photos.findIndex((p) => p.id === id))} />
         <Projects open={(slug) => openModal({ kind: 'project', slug })} />
         <Cases open={(slug) => openModal({ kind: 'case', slug })} />
-        <Fun openPhoto={setLb} openPost={(slug) => openModal({ kind: 'post', slug })} />
+        <Fun openPhoto={setLb} />
+        <Blog />
         <Resume />
         <Contact toast={toast} />
       </main>
       <Footer />
-      <Shiba onPet={() => soundRef.current && playSound('bark')} />
       {allKeys && (
         <div className="rankup" role="status">
           <span className="px">ALL KEYS FOUND</span>
@@ -266,11 +314,6 @@ export function Site() {
       {study && (
         <Modal key={study.slug} label={study.title} onClose={closeModal} kind="m-case">
           <CaseDetail c={study} go={(slug) => openModal({ kind: 'case', slug })} />
-        </Modal>
-      )}
-      {post && (
-        <Modal label={post.title} onClose={closeModal} kind="m-post">
-          <PostDetail n={post} />
         </Modal>
       )}
       {lb !== null && <Lightbox items={photos} index={lb} onIndex={setLb} onClose={() => setLb(null)} />}

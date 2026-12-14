@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { profile } from '@/data/profile'
 import { Pixel } from './pixel'
+import { Pines } from './Extras'
 import { BigClock } from './Water'
+import { Magnet, useHeroParallax } from './Flair'
 
 function seeded(seed: number) {
   let s = seed
@@ -39,12 +41,13 @@ export function Stars() {
 }
 
 export function Hero({ onMoon, phase, onPortrait, dark }: { onMoon: () => void; phase: string; onPortrait: () => void; dark: boolean }) {
+  const ref = useHeroParallax<HTMLElement>()
   return (
-    <header className="hero" id="top">
+    <header className="hero" id="top" ref={ref}>
       <Stars />
       <BigClock dark={dark} />
       <button type="button" className="moon" data-phase={phase} onClick={onMoon} aria-label="Change the phase of the moon" data-nosnap />
-      <div className="skyline" aria-hidden />
+      <Pines />
       <div className="hero-in">
         <p className="px kicker">
           <Pixel name="clock" size={18} /> 23:59 · {profile.location} · carpe diem
@@ -61,13 +64,13 @@ export function Hero({ onMoon, phase, onPortrait, dark }: { onMoon: () => void; 
           <li>Storyteller</li>
         </ul>
         <div className="hero-cta">
-          <a className="btn" href="#projects">See the work</a>
-          <a className="btn ghost" href="#fun">Open the photo wall</a>
+          <Magnet><a className="btn" href="#projects">See the work</a></Magnet>
+          <Magnet><a className="btn ghost" href="#blog">Read the blog</a></Magnet>
         </div>
       </div>
       <button type="button" className="hero-polaroid polaroid" onClick={onPortrait} aria-label="Open portrait photo">
         <span className="tape" />
-        <img src="/img/about/soham.jpg" alt="Soham smiling at a cafe, wearing round glasses and a striped shirt" width={900} height={1600} />
+        <img src="/img/about/soham.jpg" alt="Soham smiling, wearing round glasses and a striped shirt with headphones around his neck" width={400} height={400} />
         <span className="hand">hi, i'm soham</span>
       </button>
       <a className="scroll-hint px" href="#about">scroll ▾<br /><small>something happens at midnight</small></a>

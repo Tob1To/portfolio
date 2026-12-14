@@ -2,15 +2,16 @@
 
 export type PhotoItem = { id: string; src: string; alt: string; title: string; note?: string; w: number; h: number }
 
-// Your own photos. Add more by dropping a file into public/img/fun/ and adding a line here.
-// `title` is printed on the polaroid; `note` is optional small text in the lightbox.
+// Your own photos, used by the Fun Corner story and the lightbox.
+// To add one: drop the file into public/img/fun/ and add a line here (w and h are its real pixel size).
+// `title` is the caption shown in the story. Aspect ratios are preserved everywhere.
 export const photos: PhotoItem[] = [
   { id: 'thinking', src: '/img/fun/thinking.jpg', alt: 'Soham in a navy suit and red tie with round gold glasses, hand on chin, looking to the side', title: 'Hmm.', w: 1199, h: 1312 },
   { id: 'shh', src: '/img/fun/shh.jpg', alt: 'Soham in a white shirt with a navy blazer over his shoulders, a finger raised to his lips', title: 'Shhh.', w: 721, h: 1024 },
   { id: 'ride', src: '/img/fun/ride.jpg', alt: 'Soham laughing with two friends in the back of an open vehicle under trees', title: 'Good company', w: 1440, h: 1440 },
   { id: 'pool', src: '/img/fun/pool.jpg', alt: 'Soham lining up a shot at a pool table in a bright cafe', title: 'Lining up the shot', w: 1122, h: 1402 },
   { id: 'orbs', src: '/img/fun/orbs.jpg', alt: 'A mirrored glass orb in a room full of glowing orbs, with a phone selfie reflected in it', title: 'A thousand tiny moons', w: 1528, h: 1528 },
-  { id: 'about', src: '/img/about/soham.jpg', alt: 'Soham smiling at a cafe, wearing round glasses and a striped shirt', title: 'hi, i\'m soham', w: 900, h: 1600 },
+  { id: 'about', src: '/img/about/soham.jpg', alt: 'Soham smiling, wearing round glasses and a striped shirt with headphones around his neck', title: "hi, i'm soham", w: 400, h: 400 },
 ]
 
 export const projectSprite: Record<string, string> = {
@@ -67,6 +68,7 @@ export const sections = [
   { id: 'projects', label: 'Projects' },
   { id: 'cases', label: 'Case Studies' },
   { id: 'fun', label: 'Fun Corner' },
+  { id: 'blog', label: 'Blog' },
   { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
 ] as const

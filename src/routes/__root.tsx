@@ -11,20 +11,25 @@ import '../styles.css'
 
 const siteName = 'Soham Kamble · Engineer, researcher, product thinker'
 const siteDescription =
-  'Portfolio of Soham Kamble, an ECE student at IIIT Naya Raipur. Engineering projects, product and market-research case studies, and a Fun Corner, with a midnight, film-camera theme.'
+  'Portfolio of Soham Kamble, an ECE student at IIIT Naya Raipur. Engineering projects, product and market-research case studies, and a blog, with a midnight, film-camera theme.'
+
+const site = ((import.meta.env.VITE_SITE_URL as string | undefined) ?? '').replace(/\/$/, '')
 
 export const Route = createRootRoute({
   head: () => ({
+    scripts: [{ children: "try{if(sessionStorage.getItem('dh-intro'))document.documentElement.classList.add('no-intro')}catch(e){}" }],
+    links: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }, { rel: 'icon', href: '/favicon.ico', sizes: 'any' }],
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: siteName },
       { name: 'description', content: siteDescription },
-      { name: 'theme-color', content: '#050b1f' },
+      { name: 'theme-color', content: '#172a85' },
       { property: 'og:title', content: siteName },
       { property: 'og:description', content: siteDescription },
       { property: 'og:type', content: 'website' },
-      { name: 'twitter:card', content: 'summary' },
+      ...(site ? [{ property: 'og:image', content: `${site}/og.png` }, { property: 'og:url', content: site }] : []),
+      { name: 'twitter:card', content: site ? 'summary_large_image' : 'summary' },
     ],
   }),
   shellComponent: RootDocument,
@@ -33,13 +38,14 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
         <Site />
         <noscript>
+          <style>{'.intro{display:none!important}'}</style>
           <p style={{ padding: 24, font: '16px sans-serif', color: '#fff' }}>
             This portfolio uses JavaScript for its scroll effects. Resume: <a href={profile.resumePdf}>PDF</a>. Email: {contact.email}
           </p>
