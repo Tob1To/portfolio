@@ -1,6 +1,6 @@
 # Portfolio plan
 
-The site was redesigned as a Windows XP desktop (see AGENTS.md). Steps 1-8 describe the content work, which was kept; the presentation layer is `src/xp/`.
+The site was redesigned as "The Dark Hour" scroll story (see AGENTS.md). Steps 1-8 describe the content work, which was kept; the presentation layer is `src/site/`.
 
 1. ✅ Design system (blue/black palette, Fraunces/Manrope/DM Mono), shared header/footer, 404
 2. ✅ CV data module (`src/data/profile.ts`) and Content Collections schemas
@@ -13,4 +13,4 @@ The site was redesigned as a Windows XP desktop (see AGENTS.md). Steps 1-8 descr
 9. ✅ Contact: Outlook Express window with email/LinkedIn/GitHub, checks `response.ok`. ⏳ Confirm the first real submission arrives once deployed on Vercel (Forms enabled)
 10. ✅ `tsc --noEmit` and `pnpm build` clean. ⏳ Click through once on the deployed site
 11. ✅ Resume viewer (print, PDF). ⏳ Compress the PNG covers and slides
-12. ⏳ Content from Soham: Fun Corner photos (drop into `src/assets/fun/`), patent number, thermal/fusion details, Marine Channel and Solar EV results, and any additional projects (band-gap ML, gesture car, Unity game) only if confirmed
+12. ⏳ Content from Soham: more photos and captions (`src/site/data.ts`), patent number, thermal/fusion details, Marine Channel and Solar EV results, and any additional projects (band-gap ML, gesture car, Unity game) only if confirmed

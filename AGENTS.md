@@ -3,17 +3,15 @@
 Personal portfolio for Soham Kamble on TanStack Start + Tailwind v4 + Content Collections, deployed on Vercel. **See PLAN.md for remaining milestones.**
 
 ## Architecture
-The whole site is a **Windows XP desktop** ("SOHAM-PC") in one React shell. Every URL renders the same desktop and opens the matching window (`src/xp/deeplink.ts`).
-- `src/routes/__root.tsx` renders `<XPApp initialPath>` plus an sr-only SEO block (name, summary, project and case-study links) and `<noscript>`. `index.tsx` and `$.tsx` render nothing; the shell does the work.
-- `src/xp/`: `store.tsx` (window manager: reducer + context), `Shell.tsx` (boot, login, desktop, screensaver, Konami BSOD), `Desktop`, `Taskbar`, `StartMenu`, `Window`, `Screens`, `ui.tsx` (menus, tabs, tooltips), `icons.tsx` (hand-drawn SVG sprite), `wallpapers.tsx` (original SVG), `sound.ts` (synth tones, off by default), `appMeta.ts` (window sizes), `appComponents.tsx` (AppId → component).
-- `src/xp/fs.ts`: the **virtual file system** (My Computer, C:\Projects, Case Studies, My Documents, Fun Corner, Recycle Bin…) generated from the real content. `launch.ts` is the registry behind desktop icons, Start menu, Run and cmd.
-- `src/xp/apps/`: Explorer, Viewer (IE-style, projects and case studies), About (System Properties), Resume, Contact (Outlook Express, POSTs to `/contact.html`), Photos (Picture and Fax Viewer, used for Fun Corner photos and case-study slides), Notepad (posts, readme), Paint, Minesweeper, Cmd, and `Small.tsx` (Search, Run, Control Panel, Display, Sounds, Date/Time, Properties, MsgBox).
-- `src/components/site/Diagrams.tsx`: SVG architecture diagrams keyed by the frontmatter `diagram` field. `Markdown.tsx` renders content.
-- `src/lib/content.ts`: sorted collections, `cdn()` (Netlify Image CDN in production, original files in dev), Markdown helpers.
-- `src/data/profile.ts`: the single source of CV facts. `content-collections.ts`: schemas.
+A single scrolling page themed **"The Dark Hour"**: midnight blue, film cameras and polaroids, pixel art, with moon motifs. Scrolling past the hero flips the page into the Dark Hour (cyan palette, scanlines, glitch headings).
+- `src/routes/__root.tsx` renders `<Site />` (SSR, so all content is in the HTML). `index.tsx` and `$.tsx` render nothing; deep links (`/projects/slug`, `/case-studies/slug`, `/fun-corner/slug`, `/resume`...) are handled inside `Site`.
+- `src/site/`: `Site.tsx` (state: Dark Hour, modals, shutter, Konami, deep links), `Hero.tsx` (stars, moon, title), `Sections.tsx` (About, Projects and Case Studies as a two-column editorial grid, Fun Corner polaroid wall + journal, Resume, Contact, detail modals), `Overlays.tsx` (modal, photo lightbox, viewfinder, reticle cursor, pixel cat, toasts), `pixel.tsx` (hand-drawn 12x12 sprites), `hooks.ts` (scroll vars, reveal, count-up, WebAudio sounds), `data.ts` (photos, hats, facts, sprite map).
+- `src/components/site/Diagrams.tsx` (SVG architectures keyed by frontmatter `diagram`) and `Markdown.tsx`.
+- `src/lib/content.ts`, `src/data/profile.ts` (single source of CV facts), `content-collections.ts`.
+- The previous Windows XP version is in the Git history.
 
-## Fun Corner photos
-Photos are the user's own and are never stock or generated. Drop files into `src/assets/fun/` (optional `captions.json`). `src/xp/photos.ts` globs them at build time. They show at original quality and aspect ratio.
+## Photos
+The user's own photos live in `public/img/fun/`. Add one by dropping the file there and adding a line to `photos` in `src/site/data.ts` (title is the handwritten caption). Never use stock or generated images.
 
 ## Conventions and decisions
 - Projects and Case Studies must stay separate in nav, home, listings and details.
@@ -21,7 +19,7 @@ Photos are the user's own and are never stock or generated. Drop files into `src
 - Never invent facts. Use `<div class="callout callout-todo">` for missing details. Label findings with `callout-observed`, `callout-reco` or `callout-projected`.
 - Metrics carry their context (for example, the weapon-detection numbers are X-ray only, and mAP50 is not accuracy).
 - Project covers are AI-generated illustrations and are labelled as such. Case-study visuals are rendered slides from the user's PDFs.
-- Look: Luna Blue, grey UI and green accents, defined as CSS in `src/styles.css` (no Tailwind preflight). Do not use Windows 7/Aero, glass, macOS or modern SaaS styling. No Microsoft artwork is bundled; icons and wallpapers are original.
-- Everything on screen must work. No decorative controls.
-- `callout-todo` boxes render as XP yellow notes; posts with `placeholder: true` show in `C:\\Fun Corner\\Notes\\Drafts`.
+- Look: plain CSS in `src/styles.css`. Persona and Tsukihime are mood references only (moon, midnight, clock). Do not draw their characters or reuse logos or artwork; all pixel art is original.
+- Everything on screen must work. Sound is off by default. Respect `prefers-reduced-motion`.
+- `callout-todo` boxes render as yellow sticky notes; posts with `placeholder: true` show as dashed drafts in the journal.
 - Contact form: keep fields in sync with `public/contact.html`, and POST to `VITE_FORM_ENDPOINT` (mailto fallback).

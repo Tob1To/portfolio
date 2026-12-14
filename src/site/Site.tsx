@@ -1,0 +1,240 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from '@tanstack/react-router'
+import { caseStudies, posts, projects } from '@/lib/content'
+import { photos, sections } from './data'
+import { Hero } from './Hero'
+import { playSound, useNow, useScrollVars } from './hooks'
+import { Cat, Lightbox, Modal, Reticle, Toasts, Viewfinder, type ToastMsg } from './Overlays'
+import { Pixel } from './pixel'
+import { About, CaseDetail, Cases, Contact, Footer, Fun, Marquee, PostDetail, ProjectDetail, Projects, Resume } from './Sections'
+
+type ModalState = { kind: 'project' | 'case' | 'post'; slug: string } | null
+
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
+const PHASES = ['crescent', 'half', 'full', 'red'] as const
+const ROLL = 36
+
+const pathFor = (m: ModalState) => (!m ? '/' : m.kind === 'project' ? `/projects/${m.slug}` : m.kind === 'case' ? `/case-studies/${m.slug}` : `/fun-corner/${m.slug}`)
+
+export function Site() {
+  const router = useRouter()
+  useScrollVars()
+  const now = useNow(20000)
+  const [dark, setDark] = useState(false)
+  const [phase, setPhase] = useState(0)
+  const [modal, setModal] = useState<ModalState>(null)
+  const [lb, setLb] = useState<number | null>(null)
+  const [frames, setFrames] = useState(0)
+  const [flash, setFlash] = useState(false)
+  const [hourFlash, setHourFlash] = useState(false)
+  const [sound, setSound] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [active, setActive] = useState('')
+  const [toasts, setToasts] = useState<ToastMsg[]>([])
+  const soundRef = useRef(false)
+  const darkRef = useRef(false)
+  const tid = useRef(0)
+  soundRef.current = sound
+
+  const toast = useCallback((text: string, sprite?: string) => {
+    const id = ++tid.current
+    setToasts((t) => [...t.slice(-2), { id, text, sprite }])
+    window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3600)
+  }, [])
+
+  const scrollTo = useCallback((id: string) => {
+    setMenu(false)
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  }, [])
+
+  const openModal = useCallback((m: ModalState) => {
+    setModal(m)
+    // Router navigation with resetScroll off, so opening a card keeps your place on the page.
+    void router.navigate({ to: pathFor(m) as never, replace: true, resetScroll: false })
+  }, [router])
+  const closeModal = useCallback(() => openModal(null), [openModal])
+
+  /* restore sound preference + deep links */
+  useEffect(() => {
+    try {
+      setSound(localStorage.getItem('dh-sound') === '1')
+    } catch {
+      /* ignore */
+    }
+    const parts = window.location.pathname.split('/').filter(Boolean)
+    const [a, b] = parts
+    if (a === 'projects' && b && projects.some((p) => p.slug === b)) setModal({ kind: 'project', slug: b })
+    else if (a === 'case-studies' && b && caseStudies.some((c) => c.slug === b)) setModal({ kind: 'case', slug: b })
+    else if (a === 'fun-corner' && b && posts.some((p) => p.slug === b)) setModal({ kind: 'post', slug: b })
+    else {
+      const map: Record<string, string> = { about: 'about', projects: 'projects', 'case-studies': 'cases', resume: 'resume', 'fun-corner': 'fun', contact: 'contact' }
+      if (a && map[a]) window.setTimeout(() => document.getElementById(map[a])?.scrollIntoView(), 250)
+    }
+    // eslint-disable-next-line no-console
+    console.log('%c🌙 hi. the source is on GitHub. try ↑↑↓↓←→←→BA', 'font:14px monospace;color:#5de0ff;background:#050b1f;padding:6px')
+  }, [])
+
+  const toggleSound = () => {
+    const v = !sound
+    setSound(v)
+    try {
+      localStorage.setItem('dh-sound', v ? '1' : '0')
+    } catch {
+      /* ignore */
+    }
+    if (v) playSound('blip')
+    toast(v ? 'Sound on' : 'Sound off', 'clock')
+  }
+
+  /* the Dark Hour + active nav, driven by scroll */
+  useEffect(() => {
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const about = document.getElementById('about')
+      const isDark = !!about && about.getBoundingClientRect().top < window.innerHeight * 0.35
+      if (isDark !== darkRef.current) {
+        darkRef.current = isDark
+        setDark(isDark)
+        document.body.dataset.hour = isDark ? 'dark' : 'dusk'
+        setHourFlash(true)
+        window.setTimeout(() => setHourFlash(false), 700)
+        if (isDark) {
+          toast('00:00 · the Dark Hour begins', 'moon')
+          if (soundRef.current) playSound('chime')
+        }
+      }
+      let cur = ''
+      for (const s of sections) {
+        const el = document.getElementById(s.id)
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) cur = s.id
+      }
+      setActive(cur)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    document.body.dataset.hour = 'dusk'
+    check()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [toast])
+
+  /* click anywhere = take a photo */
+  useEffect(() => {
+    const click = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null
+      if (!t || t.closest('a, button, input, textarea, label, select, [data-nosnap], .modal, .lightbox, .polaroid, .frame, .tilt')) return
+      setFlash(true)
+      window.setTimeout(() => setFlash(false), 140)
+      if (soundRef.current) playSound('shutter')
+      setFrames((f) => {
+        if (f + 1 >= ROLL) {
+          window.setTimeout(() => toast('Roll finished. Loading a fresh one…', 'film'), 200)
+          return 0
+        }
+        return f + 1
+      })
+    }
+    document.addEventListener('click', click)
+    return () => document.removeEventListener('click', click)
+  }, [toast])
+
+  const setRed = useCallback(
+    (red: boolean) => {
+      document.documentElement.dataset.moon = red ? 'red' : ''
+      if (red) toast('…the moon turned red.', 'moon')
+    },
+    [toast],
+  )
+
+  /* Konami code */
+  useEffect(() => {
+    let i = 0
+    const k = (e: KeyboardEvent) => {
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
+      i = key === KONAMI[i] ? i + 1 : key === KONAMI[0] ? 1 : 0
+      if (i === KONAMI.length) {
+        i = 0
+        setPhase(3)
+        setRed(true)
+        if (soundRef.current) playSound('chime')
+      }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [setRed])
+
+  const cycleMoon = () => {
+    const n = (phase + 1) % PHASES.length
+    setPhase(n)
+    setRed(PHASES[n] === 'red')
+    if (soundRef.current) playSound('blip')
+  }
+
+  const clock = now ? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` : '--:--'
+  const project = modal?.kind === 'project' ? projects.find((p) => p.slug === modal.slug) : undefined
+  const study = modal?.kind === 'case' ? caseStudies.find((c) => c.slug === modal.slug) : undefined
+  const post = modal?.kind === 'post' ? posts.find((p) => p.slug === modal.slug) : undefined
+
+  return (
+    <div className={`site ${dark ? 'is-dark' : 'is-dusk'}`}>
+      <div className="grain" aria-hidden />
+      <div className="scan" aria-hidden />
+      <div className={`flash ${flash ? 'on' : ''}`} aria-hidden />
+      <div className={`hour-flash ${hourFlash ? 'on' : ''}`} aria-hidden />
+      <Viewfinder frames={frames} total={ROLL} />
+      <Reticle />
+
+      <nav className="nav" aria-label="Main">
+        <a className="brand px" href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+          <Pixel name="moon" size={22} /> Soham Kamble
+        </a>
+        <button type="button" className="burger px" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Menu">{menu ? '✕' : '≡'}</button>
+        <ul className={menu ? 'open' : ''}>
+          {sections.map((s) => (
+            <li key={s.id}>
+              <a href={`#${s.id}`} className={active === s.id ? 'on px' : 'px'} onClick={(e) => { e.preventDefault(); scrollTo(s.id) }}>{s.label}</a>
+            </li>
+          ))}
+        </ul>
+        <div className="hud px">
+          <span className="clock" title={dark ? 'The Dark Hour' : 'Your local time'}>{dark ? '24:00' : clock}</span>
+          <span className="hour-tag">{dark ? 'DARK HOUR' : 'ALMOST MIDNIGHT'}</span>
+          <button type="button" className="snd" onClick={toggleSound} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}>{sound ? '♪ on' : '♪ off'}</button>
+        </div>
+      </nav>
+
+      <main>
+        <Hero onMoon={cycleMoon} phase={PHASES[phase] === 'red' ? 'full' : PHASES[phase]} onPortrait={() => setLb(photos.findIndex((p) => p.id === 'about'))} />
+        <Marquee />
+        <About go={scrollTo} onPhoto={(id) => setLb(photos.findIndex((p) => p.id === id))} />
+        <Projects open={(slug) => openModal({ kind: 'project', slug })} />
+        <Cases open={(slug) => openModal({ kind: 'case', slug })} />
+        <Fun openPhoto={setLb} openPost={(slug) => openModal({ kind: 'post', slug })} />
+        <Resume />
+        <Contact toast={toast} />
+      </main>
+      <Footer />
+      <Cat onPet={() => soundRef.current && playSound('blip')} />
+      <Toasts items={toasts} />
+
+      {project && (
+        <Modal key={project.slug} label={project.title} onClose={closeModal} kind="m-project">
+          <ProjectDetail p={project} go={(slug) => openModal({ kind: 'project', slug })} />
+        </Modal>
+      )}
+      {study && (
+        <Modal key={study.slug} label={study.title} onClose={closeModal} kind="m-case">
+          <CaseDetail c={study} go={(slug) => openModal({ kind: 'case', slug })} />
+        </Modal>
+      )}
+      {post && (
+        <Modal label={post.title} onClose={closeModal} kind="m-post">
+          <PostDetail n={post} />
+        </Modal>
+      )}
+      {lb !== null && <Lightbox items={photos} index={lb} onIndex={setLb} onClose={() => setLb(null)} />}
+    </div>
+  )
+}
