@@ -894,3 +894,24 @@ html.uv .uv-msg { color: #c9a8ff; text-shadow: 0 0 14px #8f5bff, 0 0 30px #8f5bf
 .warp-stage { padding: 28px 0; }
 @media (min-width: 861px) { .warp { padding-right: 56px; } }
 @media (min-width: 861px) { .arcana { right: 92px; } }
+
+/* ===== certificates ===== */
+.certs { margin-top: 64px; }
+.certs-h { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; font-size: 14px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+.cert-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.cert { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; text-align: left; color: var(--ink); background: none; border: 0; cursor: pointer; font: inherit; }
+.cert-img { display: grid; place-items: center; aspect-ratio: 4 / 3; padding: 12px; border-radius: 14px; background: radial-gradient(circle at 30% 20%, rgba(93, 224, 255, 0.14), rgba(6, 12, 46, 0.7)); border: 1px solid var(--line); margin-bottom: 8px; overflow: hidden; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, box-shadow 0.3s; }
+.cert-img img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 4px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); }
+.cert:hover .cert-img, .cert:focus-visible .cert-img { transform: translateY(-4px) rotate(-0.6deg); border-color: var(--cyan); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4); }
+.cert-kind { font-size: 11px; letter-spacing: 0.1em; color: var(--cyan); text-transform: uppercase; }
+.cert-title { font: 500 20px / 1.2 var(--f-display); }
+.cert-issuer { font-size: 14px; color: var(--gold); }
+.cert-line { font-size: 14px; line-height: 1.55; color: var(--mute); }
+@media (max-width: 960px) { .cert-grid { grid-template-columns: 1fr; } .cert-img { aspect-ratio: 16 / 10; } }
+@media (prefers-reduced-motion: reduce) { .cert-img { transition: none; } }
+
+/* modal must never grow past the screen (long thumbnail rows used to push it sideways) */
+.modal-back { grid-template-columns: minmax(0, 1fr); }
+.modal { min-width: 0; width: min(980px, 100%); }
+.thumbs { max-width: 100%; scrollbar-width: thin; }
+.proj-screen img.zoom { cursor: zoom-in; }

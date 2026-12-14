@@ -26,3 +26,6 @@ The main portrait is `public/img/about/soham.jpg` (used in the hero and About). 
 
 ## Blog
 The Blog section (`Blog` in `src/site/Sections.tsx`) fetches posts client-side from dev.to (`VITE_DEVTO_USERNAME`) or Hashnode (`VITE_HASHNODE_HOST`) via `src/site/blog.ts`. Never hard-code posts.
+
+## Certificates
+Certificates are in `certificates` (`src/site/data.ts`). Do not add IELTS, transcript or bonafide documents to the public site (personal details).

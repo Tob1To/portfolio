@@ -67,3 +67,7 @@ Each project card and detail header uses an original SVG illustration from `src/
 - **Tarot tags:** each section header carries a small Persona-style arcana card (`ARCANA` map in `Flair.tsx`).
 - **Warp** (Fun Corner): a gacha-style pull where every result is a real fact or photo. Edit the `pool` array in `Flair.tsx` to change items or rarity.
 - **Music:** the Toby Fox artist page and In Rainbows are embedded in the dock. Add more in `src/site/musicList.ts` (`spotifyEmbeds`, kind `artist` or `album`).
+
+## Certificates and the Code0 case study
+- Certificates live in `certificates` in `src/site/data.ts` (images in `public/img/certs/`) and show in the Resume section with a lightbox. Only what is printed on each certificate is stated. The IELTS report, transcript and bonafide certificate are deliberately not on the site because they carry personal details.
+- `content/case-studies/code0-product-assessment.md` is a document-style case study: its PDF is in `public/docs/` and its pages are rendered as two-page spreads in `public/img/cs/code0/`. The optional `format` field in the front matter changes the labels from slide deck to document.

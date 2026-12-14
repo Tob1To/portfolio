@@ -27,6 +27,8 @@ metrics:
     note: "After calibrating pressure/contact sensors across multiple helmets"
 metricsNote: "These numbers come from prototype testing. They describe how the prototype performed in those tests and are not a real-world safety guarantee."
 links:
+  - label: "Design registration certificate"
+    url: "/img/certs/design-registration.jpg"
   - label: "Project materials (Google Drive)"
     url: "https://drive.google.com/drive/folders/1_e5UYIMH102cNb21r7UGROPUw8xjJBBy?usp=sharing"
 ---

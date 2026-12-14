@@ -58,6 +58,7 @@ const caseStudies = defineCollection({
     slideCount: z.number(),
     slideCaptions: z.array(z.string()).default([]),
     deck: z.string().optional(),
+    format: z.string().optional(),
     links: z.array(link).default([]),
     content: z.string(),
   }),

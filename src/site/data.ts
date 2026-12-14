@@ -72,3 +72,44 @@ export const sections = [
   { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
 ] as const
+
+// Certificates shown in the Resume section. Only what is printed on each certificate.
+export const certificates: (PhotoItem & { issuer: string; kind: string; date: string; line: string })[] = [
+  {
+    id: 'design',
+    src: '/img/certs/design-registration.jpg',
+    alt: 'Certificate of Registration of Design from the Patent Office, Government of India, Design No. 437333-001, for a helmet with bike ignition access sensor',
+    title: 'Certificate of Registration of Design',
+    issuer: 'The Patent Office, Government of India',
+    kind: 'Design registration',
+    date: 'Dated 14 Nov 2024 · issued 9 Jan 2025',
+    line: 'Design No. 437333-001, Helmet with Bike Ignition Access Sensor (class 02-03). Registered jointly in the names of seven team members.',
+    note: 'Design No. 437333-001',
+    w: 567,
+    h: 800,
+  },
+  {
+    id: 'hpair',
+    src: '/img/certs/hpair.jpg',
+    alt: 'Harvard College Project for Asian and International Relations certificate of completion for Soham Kamble as an HPAIR Delegate, Tokyo conference, 22 to 24 August 2025',
+    title: 'Certificate of Completion, HPAIR Delegate',
+    issuer: 'Harvard College Project for Asian and International Relations',
+    kind: 'Conference',
+    date: '22 – 24 Aug 2025',
+    line: 'HPAIR Delegate at the HPAIR Virtual Conference in Tokyo, Japan: keynote sessions, executive masterclasses and fireside chats with world leaders.',
+    w: 1286,
+    h: 909,
+  },
+  {
+    id: 'intern',
+    src: '/img/certs/intern-group.jpg',
+    alt: 'The Intern Group certificate of recognition awarded to Soham Kamble for participating as a Content Creator, dated 18 August 2025',
+    title: 'Certificate of Recognition, Content Creator',
+    issuer: 'The Intern Group',
+    kind: 'Recognition',
+    date: '18 Aug 2025',
+    line: 'Recognised as a Destination Ambassador for Tokyo. Skills listed: storytelling, time management, self-confidence, social media marketing, content creation.',
+    w: 1280,
+    h: 720,
+  },
+]

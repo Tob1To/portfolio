@@ -4,7 +4,8 @@ import { caseStudies, cdn, projects, slideSrc } from '@/lib/content'
 import { Markdown } from '@/components/site/Markdown'
 import { ProjectDiagram } from '@/components/site/Diagrams'
 import { blogSource, formatPostDate, useBlogPosts } from './blog'
-import { facts, hats, projectSprite } from './data'
+import { certificates, facts, hats, projectSprite } from './data'
+import { Lightbox } from './Overlays'
 import { useCountUp, useInView } from './hooks'
 import { FunStory } from './Fun'
 import { Arcana, Warp, tiltHandlers } from './Flair'
@@ -306,7 +307,7 @@ export function Cases({ open }: { open: (slug: string) => void }) {
   const move = (d: number) => row.current?.scrollBy({ left: d * Math.min(600, window.innerWidth * 0.8), behavior: 'smooth' })
   return (
     <section id="cases" className="sec">
-      <Head no="03" kicker="Thinking" title={<>Case <em>studies</em></>} sprite="film" sub="Product, market and business analysis: the questions asked, how I answered them, and what I'd do next. Each one is a full slide deck. Hop on and ride along." />
+      <Head no="03" kicker="Thinking" title={<>Case <em>studies</em></>} sprite="film" sub="Product, market and business analysis: the questions asked, how I answered them, and what I'd do next. Each one comes with its slides or the full document. Hop on and ride along." />
       <div className="train-ctrl px">
         <button type="button" onClick={() => move(-1)} aria-label="Previous carriage">←</button>
         <span>Drag or scroll sideways</span>
@@ -335,7 +336,7 @@ export function CaseDetail({ c, go: goTo }: { c: Case; go: (slug: string) => voi
       <dl className="meta-grid">
         <div><dt className="px">Role</dt><dd>{c.role}</dd></div>
         <div><dt className="px">Nature</dt><dd>{c.nature}</dd></div>
-        <div><dt className="px">Format</dt><dd>{c.slideCount}-slide deck{c.deck ? ' · PDF' : ''}</dd></div>
+        <div><dt className="px">Format</dt><dd>{c.format ?? `${c.slideCount}-slide deck`}{c.deck ? ' · PDF' : ''}</dd></div>
         <div><dt className="px">Discipline</dt><dd>{c.discipline}</dd></div>
       </dl>
       <p className="meta-methods">{c.methods.map((m) => <span className="chip" key={m}>{m}</span>)}</p>
@@ -353,10 +354,10 @@ export function CaseDetail({ c, go: goTo }: { c: Case; go: (slug: string) => voi
       <div className="projector">
         <div className="proj-screen">
           <button type="button" className="proj-nav l" onClick={() => go(-1)} aria-label="Previous slide">◀</button>
-          <img src={slideSrc(c.slides, i)} alt={c.slideCaptions[i] ?? `Slide ${i + 1}`} />
+          <img className={c.format ? 'zoom' : undefined} onClick={c.format ? () => window.open(slideSrc(c.slides, i), '_blank', 'noopener') : undefined} src={slideSrc(c.slides, i)} alt={c.slideCaptions[i] ?? `Slide ${i + 1}`} title={c.format ? 'Click to open full size' : undefined} />
           <button type="button" className="proj-nav r" onClick={() => go(1)} aria-label="Next slide">▶</button>
         </div>
-        <p className="px proj-cap">SLIDE {i + 1}/{c.slideCount}{c.slideCaptions[i] ? ` · ${c.slideCaptions[i]}` : ''}</p>
+        <p className="px proj-cap">{c.format ? 'SPREAD' : 'SLIDE'} {i + 1}/{c.slideCount}{c.slideCaptions[i] ? ` · ${c.slideCaptions[i]}` : ''}</p>
         <div className="thumbs">
           {Array.from({ length: c.slideCount }, (_, k) => (
             <button key={k} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={`Go to slide ${k + 1}`}>
@@ -366,7 +367,7 @@ export function CaseDetail({ c, go: goTo }: { c: Case; go: (slug: string) => voi
         </div>
       </div>
       <p className="links">
-        {c.deck && <a className="btn small" href={c.deck} download>Download the deck (PDF)</a>}
+        {c.deck && <a className="btn small" href={c.deck} download>{c.format ? 'Download the document (PDF)' : 'Download the deck (PDF)'}</a>}
         {c.links.map((l) => (
           <a className="btn small ghost" key={l.url} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>
         ))}
@@ -429,6 +430,7 @@ export function Fun({ openPhoto }: { openPhoto: (i: number) => void }) {
 
 /* ============ RESUME ============ */
 export function Resume() {
+  const [cert, setCert] = useState<number | null>(null)
   return (
     <section id="resume" className="sec">
       <Head no="06" kicker="Save point" title={<>The <em>resume</em></>} sprite="floppy" />
@@ -468,6 +470,23 @@ export function Resume() {
           ))}
         </Reveal>
       </div>
+      <Reveal className="certs">
+        <h3 className="px certs-h"><Pixel name="star" size={18} /> Certificates &amp; recognition</h3>
+        <ul className="cert-grid">
+          {certificates.map((c, i) => (
+            <li key={c.id}>
+              <button type="button" className="cert" onClick={() => setCert(i)} aria-label={`Open certificate: ${c.title}`}>
+                <span className="cert-img"><img src={c.src} alt={c.alt} width={c.w} height={c.h} loading="lazy" /></span>
+                <span className="px cert-kind">{c.kind} · {c.date}</span>
+                <b className="cert-title">{c.title}</b>
+                <span className="cert-issuer">{c.issuer}</span>
+                <span className="cert-line">{c.line}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+      {cert !== null && <Lightbox items={certificates} index={cert} onIndex={setCert} onClose={() => setCert(null)} />}
     </section>
   )
 }
